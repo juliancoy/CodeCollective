@@ -6,7 +6,7 @@ from bs4 import BeautifulSoup
 from http_client import build_session, polite_get
 
 def extract_meridiem(time_str):
-    match = re.search(r'\b([ap])\s*\.?\s*m\.?\b', time_str, re.IGNORECASE)
+    match = re.search(r'(?<![A-Za-z])([ap])\s*\.?\s*m\.?(?![A-Za-z])', time_str, re.IGNORECASE)
     if not match:
         return None
     return f"{match.group(1).lower()}m"
@@ -61,13 +61,16 @@ def parse_single_time(time_str):
     """Parse single time string like '7pm', '7:30pm', '1pm'"""
     time_str = time_str.strip().lower()
     
-    # Remove am/pm indicators and spaces
     meridiem = extract_meridiem(time_str)
     is_pm = meridiem == "pm"
-    time_str = re.sub(r'\b[ap]\s*\.?\s*m\.?\b', '', time_str).strip()
-    
-    # Extract numbers only (remove any non-numeric characters after digits)
-    match = re.search(r'(\d{1,2})(?::(\d{2}))?', time_str)
+    if meridiem:
+        match = re.search(
+            r'(\d{1,2})(?::(\d{2}))?\s*(?=[ap]\s*\.?\s*m\.?(?![A-Za-z]))',
+            time_str,
+            re.IGNORECASE,
+        )
+    else:
+        match = re.search(r'(\d{1,2})(?::(\d{2}))?', time_str)
     if not match:
         return None, None
     

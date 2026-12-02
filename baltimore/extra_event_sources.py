@@ -57,12 +57,6 @@ sources = [
         "tags": ["Community", "Culture", "Business"],
     },
     {
-        "name": "Baltimore Convention Center Events",
-        "url": "https://www.bccenter.org/events",
-        "source_kind": "web_events_page",
-        "tags": ["Business", "Community", "Professional Networking"],
-    },
-    {
         "name": "University of Maryland Medical Center Public Events",
         "url": "https://www.trumba.com/events-calendar/eastern-time/ummc",
         "source_kind": "web_events_page",

@@ -22,3 +22,7 @@ def test_received_event_calendars_are_official_scrape_sources():
 
     tech_party_tuesday = source_named("Tech Party Tuesday")
     assert tech_party_tuesday["url"] == "https://luma.com/p2vmc4zz"
+
+    compound = source_named("The Compound Baltimore Events")
+    assert compound["url"] == "https://www.thecompoundbaltimore.com/events"
+    assert compound["source_kind"] == "web_events_page"

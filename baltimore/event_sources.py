@@ -619,11 +619,6 @@ sources = [
         "tags": ["Business", "Startup"],
     },
     {
-        "name": "Baltimore Sister Cities Events",
-        "url": "https://baltimoresistercities.org/events/",
-        "tags": ["Community", "Tech Community"],
-    },
-    {
         "name": "Columbia Association Events",
         "url": "https://columbiaassociation.org/events/calendar/",
         "feed_url": "https://events.timely.fun/2akzl94r/month",
@@ -634,6 +629,12 @@ sources = [
         "name": "Backwater Books Events",
         "url": "https://backwaterbooks.com/events",
         "tags": ["Culture", "Community", "Lifelong Learning"],
+    },
+    {
+        "name": "The Compound Baltimore Events",
+        "url": "https://www.thecompoundbaltimore.com/events",
+        "source_kind": "web_events_page",
+        "tags": ["Culture", "Community"],
     },
     {
         "name": "Baltimore Orioles Schedule",
@@ -648,11 +649,6 @@ sources = [
     {
         "name": "CFG Bank Arena Events",
         "url": "https://cfgbankarena.com/events/",
-        "tags": ["Culture", "Community", "Economic Development"],
-    },
-    {
-        "name": "Baltimore Convention Center Events",
-        "url": "https://www.bccenter.org/events/",
         "tags": ["Culture", "Community", "Economic Development"],
     },
     {

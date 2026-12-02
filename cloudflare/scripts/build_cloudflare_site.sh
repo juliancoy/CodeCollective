@@ -103,6 +103,9 @@ else
   echo "[cloudflare] warning: r8-rowhome directory not found, skipping"
 fi
 
+echo "[cloudflare] applying canonical social image"
+python3 "$ROOT_DIR/scripts/apply_brand_social_image.py" "$OUT_DIR"
+
 echo "[cloudflare] pruning files larger than ${MAX_ASSET_MB} MiB (Workers asset limit)"
 if find "$OUT_DIR" -type f -size +"${MAX_ASSET_MB}"M -print -quit | grep -q .; then
   if [[ "$VERBOSE_BUILD" == "1" ]]; then

@@ -48,10 +48,13 @@ def _event_urls_from_sitemap(xml_text: str) -> List[str]:
 
 def _parse_event_page(html: str, url: str) -> Dict | None:
     soup = BeautifulSoup(html, "html.parser")
-    title_el = soup.select_one("h1")
-    if not title_el:
-        return None
-    name = " ".join(title_el.get_text(" ", strip=True).split()).strip()
+    title_el = soup.select_one('h1[itemprop="name"]')
+    name = " ".join(title_el.get_text(" ", strip=True).split()).strip() if title_el else ""
+    if not name:
+        title_meta = soup.select_one('meta[property="og:title"]')
+        name = " ".join((title_meta.get("content") or "").split()).strip() if title_meta else ""
+    if not name and soup.title:
+        name = " ".join(soup.title.get_text(" ", strip=True).split()).strip()
     if not name:
         return None
 
