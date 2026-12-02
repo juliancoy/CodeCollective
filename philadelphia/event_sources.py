@@ -1,6 +1,17 @@
 from city_source_taxonomy import apply_city_source_taxonomy
 
 sources = [
+    {
+        "name": "Penn Celebration of Innovation 2026",
+        "url": "https://www.eventbrite.com/e/celebration-of-innovation-2026-tickets-1999702068718",
+        "tags": ["Science", "Startup", "Business"],
+    },
+    {
+        "name": "Penn Center for Innovation",
+        "url": "https://pci.upenn.edu/events/",
+        "source_kind": "web_events_page",
+        "tags": ["Science", "Startup", "Business"],
+    },
     {"url": "https://www.meetup.com/lansdale-computer-software-meetup-group", "tags": ["Tech Skills", "Software Development"]},
     {"url": "https://www.meetup.com/appy-hour-test-new-indie-apps", "tags": ["Tech Skills", "Software Development", "Tech Community"]},
     {"url": "https://www.meetup.com/TechinMotionPhilly", "tags": ["Tech Community", "Professional Networking"]},

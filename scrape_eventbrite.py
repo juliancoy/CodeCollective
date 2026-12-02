@@ -3,6 +3,7 @@ from bs4 import BeautifulSoup
 import json
 from datetime import datetime
 from http_client import build_session, polite_get
+from scrape_web_events import _extract_events_from_jsonld_payload
 
 def parse_eventbrite_event(url):
     """
@@ -17,12 +18,28 @@ def parse_eventbrite_event(url):
     # Make request to the event page
     session = build_session()
     response = polite_get(session, url)
-    if response.status_code != 200:
-        print(f"Failed to retrieve page: {response.status_code}")
-        return []
+    response.raise_for_status()
     
     html_content = response.text
     soup = BeautifulSoup(html_content, 'html.parser')
+
+    # Current Eventbrite pages publish Event/SocialEvent JSON-LD but no longer
+    # consistently use h1.event-title. A missing legacy heading is not an ended
+    # event. Prefer the published dates, venue, status and canonical URL.
+    structured_events = []
+    seen = set()
+    for script in soup.select('script[type="application/ld+json"]'):
+        try:
+            payload = json.loads(script.string or script.get_text())
+        except (ValueError, TypeError):
+            continue
+        for event in _extract_events_from_jsonld_payload(payload, url):
+            key = (event['url'], event['startDate'])
+            if key not in seen:
+                seen.add(key)
+                structured_events.append(event)
+    if structured_events:
+        return structured_events
     
     # Extract event ID from the URL
     event_id = url.split('-')[-1].split('/')[0]
@@ -32,9 +49,8 @@ def parse_eventbrite_event(url):
     # Extract event name
     try:
         event_name = soup.select_one('h1.event-title').text.strip()
-    except:
-        print("Event Over")
-        return []
+    except AttributeError:
+        raise ValueError("Eventbrite page has no readable event metadata")
     
     # Extract event description
     try:

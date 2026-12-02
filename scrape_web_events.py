@@ -400,6 +400,138 @@ def _extract_nava_event(soup: BeautifulSoup, source_url: str) -> List[Dict[str, 
     }]
 
 
+def _normalize_eventive_events(payload: dict, source_url: str) -> List[Dict[str, Any]]:
+    events = []
+    for item in payload.get('events', []):
+        # The public API can also return hidden and undated records.
+        if item.get('visibility') != 'visible' or not item.get('start_time'):
+            continue
+        venue = item.get('venue') or {}
+        event = _normalize_event_schema({
+            '@type': 'Event', 'name': item.get('name'),
+            'startDate': item.get('start_time'), 'endDate': item.get('end_time'),
+            'description': item.get('description', ''),
+            'image': (item.get('images') or {}).get('cover', ''),
+            'url': source_url.rstrip('/') + '/' + item['id'],
+            'location': {'name': venue.get('name') or item.get('location', ''),
+                         'address': venue.get('address', '')},
+        }, source_url)
+        if event:
+            events.append(event)
+    return events
+
+
+def _fetch_eventive_events(session, soup: BeautifulSoup, source_url: str) -> List[Dict[str, Any]]:
+    # Eventive publishes each tenant's read-only calendar configuration in its
+    # own script. Discover that public key on each run; never store a user token.
+    host = urlparse(source_url).hostname or ''
+    tenant = host.split('.')[0]
+    script = next((node.get('src') for node in soup.select('script[src]')
+                   if re.fullmatch(r'/' + re.escape(tenant) + r'\.[a-f0-9]+\.js', node.get('src', ''))), None)
+    if not script:
+        raise ValueError('Eventive public calendar configuration is missing')
+    response = polite_get(session, urljoin(source_url, script), timeout=30)
+    response.raise_for_status()
+    key = re.search(r'"api_key"\s*:\s*"([a-f0-9]+)"', response.text)
+    bucket = re.search(r'"event_bucket"\s*:\s*"([a-f0-9]+)"', response.text)
+    if not key or not bucket:
+        raise ValueError('Eventive public calendar configuration has changed')
+    response = polite_get(session,
+        f'https://api.eventive.org/event_buckets/{bucket[1]}/events',
+        headers={'x-api-key': key[1]}, timeout=30)
+    response.raise_for_status()
+    payload = response.json()
+    if not isinstance(payload, dict) or not isinstance(payload.get('events'), list):
+        raise ValueError('Eventive response is missing its events list')
+    return _normalize_eventive_events(payload, source_url)
+
+
+def _extract_growthzone_registration(soup: BeautifulSoup, source_url: str) -> List[Dict[str, Any]]:
+    if '/ap/Events/Register/' not in urlparse(source_url).path:
+        return []
+    title, date = soup.select_one('h1'), soup.select_one('h3')
+    if not title or not date:
+        return []
+    match = re.fullmatch(
+        r'([A-Za-z]+ \d{1,2}, \d{4}) (\d{1,2}:\d{2} [AP]M)\s*[-–]\s*'
+        r'(\d{1,2}:\d{2} [AP]M)\s*\(\s*(EST|EDT)\s*\)',
+        ' '.join(date.get_text(' ', strip=True).split()))
+    if not match:
+        return []
+    eastern = ZoneInfo('America/New_York')
+    start = parse_date(f'{match[1]} {match[2]}').replace(tzinfo=eastern)
+    end = parse_date(f'{match[1]} {match[3]}').replace(tzinfo=eastern)
+    description_heading = next((h for h in soup.select('h4')
+                                if h.get_text(strip=True) == 'Description'), None)
+    description = description_heading.parent.get_text(' ', strip=True) if description_heading else ''
+    # Use only a venue actually named in the public description, not the
+    # registration form's tenant/contact address.
+    venue = re.search(r'session at the (.+? (?:Center|Centre)[^.]*?) is for', description)
+    event = _normalize_event_schema({
+        '@type': 'Event', 'name': title.get_text(' ', strip=True),
+        'startDate': start.isoformat(), 'endDate': end.isoformat(),
+        'description': description.removeprefix('Description').strip(),
+        'location': venue[1] if venue else '', 'url': source_url,
+    }, source_url)
+    return [event] if event else []
+
+
+def _extract_builders_conference(soup: BeautifulSoup, source_url: str) -> List[Dict[str, Any]]:
+    if urlparse(source_url).hostname != 'technical.ly':
+        return []
+    heading = soup.select_one('h1')
+    body = soup.select_one('article.entry .entry-content')
+    year = re.search(r'Builders Conference (20\d{2})', heading.get_text(' ', strip=True)) if heading else None
+    if not year or not body:
+        return []
+    text = body.get_text(' ', strip=True)
+    dates = re.search(r'\b(January|February|March|April|May|June|July|August|September|October|November|December) (\d{1,2})[–−-](\d{1,2})\b', text)
+    venue = next((p.get_text(' ', strip=True) for p in body.select('p')
+                  if 'hosted at' in p.get_text()), '')
+    if not dates or not venue:
+        return []
+    start = parse_date(f'{dates[1]} {dates[2]}, {year[1]}').date()
+    end = parse_date(f'{dates[1]} {dates[3]}, {year[1]}').date()
+    if end < start:
+        return []
+    event = _normalize_event_schema({
+        '@type': 'Event', 'name': f'Technical.ly Builders Conference {year[1]}',
+        'startDate': start.isoformat(), 'endDate': end.isoformat(),
+        'url': source_url, 'location': venue.split('. A hotel')[0],
+    }, source_url)
+    # The announcement gives days only; do not invent opening/closing times.
+    event['allDay'] = True
+    return [event]
+
+
+def _extract_dated_calendar_cards(soup: BeautifulSoup, source_url: str) -> List[Dict[str, Any]]:
+    """Read HCC's public calendar cards using their machine-readable dates."""
+    events = []
+    for card in soup.select('.post-body'):
+        title = card.select_one('.post--title')
+        start = card.select_one('time[datetime]')
+        link = card.select_one('a[href*="/a/calendar/"]')
+        if not title or not start or not link:
+            continue
+        try:
+            start_date = parse_date(start['datetime']).isoformat()
+        except (ValueError, TypeError, OverflowError):
+            continue
+        description = card.select_one('.description')
+        where = card.find('strong', string=re.compile(r'^Where:'))
+        location = str(where.next_sibling or '').strip() if where else ''
+        event = _normalize_event_schema({
+            '@type': 'Event', 'name': title.get_text(' ', strip=True),
+            'startDate': start_date,
+            'url': urljoin(source_url, link['href']),
+            'description': description.get_text(' ', strip=True) if description else '',
+            'location': location,
+        }, source_url)
+        if event:
+            events.append(event)
+    return events
+
+
 def _extract_events_from_page(soup: BeautifulSoup, source_url: str) -> List[Dict[str, Any]]:
     events: List[Dict[str, Any]] = []
     seen: Set[Tuple[str, str]] = set()
@@ -461,6 +593,12 @@ def _extract_events_from_page(soup: BeautifulSoup, source_url: str) -> List[Dict
             }, source_url)
             if event:
                 events.append(event)
+    if not events:
+        events.extend(_extract_dated_calendar_cards(soup, source_url))
+    if not events:
+        events.extend(_extract_growthzone_registration(soup, source_url))
+    if not events:
+        events.extend(_extract_builders_conference(soup, source_url))
     if not events:
         events.extend(_extract_nava_event(soup, source_url))
     # Text heuristics are a fallback; structured events already provide the
@@ -551,14 +689,21 @@ def parse_web_events_page(source_url: str, location_pattern: str | None = None,
     events: List[Dict[str, Any]] = []
     seen: Set[Tuple[str, str]] = set()
 
-    for evt in _extract_events_from_page(soup, source_url):
+    is_eventive = (urlparse(source_url).hostname or '').endswith('.eventive.org')
+    initial_events = (_fetch_eventive_events(session, soup, source_url) if is_eventive
+                      else _extract_events_from_page(soup, source_url))
+    for evt in initial_events:
         key = _event_key(evt)
         if key in seen:
             continue
         seen.add(key)
         events.append(evt)
 
-    event_links, feed_links = _extract_candidate_links(soup, source_url)
+    # A conference announcement is a detail page. Its related news links are
+    # not event listings, and their publication dates must not become events.
+    is_builders = bool(_extract_builders_conference(soup, source_url))
+    event_links, feed_links = (([], []) if is_eventive or is_builders
+                               else _extract_candidate_links(soup, source_url))
 
     for feed_url in feed_links:
         fetch_url = feed_url.replace("webcal://", "https://")

@@ -3,6 +3,7 @@ from datetime import datetime, timedelta
 import hashlib
 import json
 from http_client import build_session, polite_get
+from urllib.parse import urljoin
 
 BASE_URL = "https://www.1millioncups.com"
 EVENTS_PATH = "/s/events?community=baltimore"
@@ -23,23 +24,23 @@ def parse_event_time(text):
     except ValueError:
         return None
 
-def scrape():
+def scrape(source_url=BASE_URL + EVENTS_PATH):
     session = build_session()
-    response = polite_get(session, BASE_URL + EVENTS_PATH, timeout=20)
+    response = polite_get(session, source_url, timeout=20)
     response.raise_for_status()
-    print("DEBUG - Raw HTML response length:", len(response.text))  # Debug output
-    # Print first 1000 chars to inspect structure
-    with open("onemc.html", 'w+') as f:
-        f.write(response.text)
-    print("DEBUG - HTML sample:", response.text[:1000])
     soup = BeautifulSoup(response.text, "html.parser")
+
+    # The current Salesforce community sometimes returns only its application
+    # shell. Do not report that as a successful scrape with no upcoming events.
+    if soup.select_one('script[src*="sfsites"]') and not soup.select('a.event-card, a.upcoming-event'):
+        raise RuntimeError("1 Million Cups returned a JavaScript-only community page; event data unavailable")
 
     events = []
 
     for card in soup.select("a.event-card, a.upcoming-event"):
         title_el = card.select_one(".event-title")
         time_el = card.select_one(".event-date")
-        link = BASE_URL + card.get("href", "")
+        link = urljoin(source_url, card.get("href", ""))
         
         if not title_el or not time_el:
             continue

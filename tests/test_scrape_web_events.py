@@ -9,6 +9,69 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import scrape_web_events
 
 
+def test_growthzone_registration_uses_published_eastern_times():
+    soup = BeautifulSoup('''
+      <h1>Introduction to Biopharma Manufacturing</h1>
+      <h3>January 12, 2027 9:00 AM - 12:45 PM ( EST )</h3>
+      <div><h4>Description</h4><p>A session at the Training Center at Montgomery County is for students.</p></div>
+    ''', 'html.parser')
+    events = scrape_web_events._extract_events_from_page(soup, 'https://members.mdtechcouncil.com/ap/Events/Register/example')
+    assert len(events) == 1
+    assert events[0]['startDate'] == '2027-01-12T09:00:00-05:00'
+    assert events[0]['endTime'] == '2027-01-12T12:45:00-05:00'
+    assert events[0]['location']['name'] == 'Training Center at Montgomery County'
+
+
+def test_eventive_only_imports_visible_dated_events():
+    events = scrape_web_events._normalize_eventive_events({'events': [
+        {'id': 'public', 'visibility': 'visible', 'name': 'Creative Tech Summit',
+         'start_time': '2026-11-14T15:00:00.000Z', 'end_time': '2026-11-14T20:00:00.000Z',
+         'venue': {'name': 'Parkway', 'address': 'Baltimore'}},
+        {'id': 'hidden', 'visibility': 'hidden', 'name': 'Private', 'start_time': '2026-12-01'},
+        {'id': 'undated', 'visibility': 'visible', 'name': 'Pass'},
+    ]}, 'https://parkway.eventive.org/Public_Events_Calendar')
+    assert len(events) == 1
+    assert events[0]['url'].endswith('/Public_Events_Calendar/public')
+    assert events[0]['startDate'] == '2026-11-14T15:00:00.000Z'
+    assert events[0]['location']['address'] == 'Baltimore'
+
+
+def test_builders_announcement_uses_event_days_instead_of_publication_date():
+    soup = BeautifulSoup('''
+        <h1>Builders Conference 2027 heads to Pittsburgh</h1>
+        <time datetime="2026-11-09">November 9, 2026</time>
+        <article class="entry"><div class="entry-content">
+        <p>Join us May 19–21 in Pittsburgh.</p>
+        <p>We will be hosted at Carnegie Mellon University, Pittsburgh.</p>
+        </div></article>
+    ''', 'html.parser')
+    events = scrape_web_events._extract_events_from_page(soup, 'https://technical.ly/entrepreneurship/conference/')
+    assert len(events) == 1
+    assert events[0]['startDate'] == '2027-05-19'
+    assert events[0]['endTime'] == '2027-05-21'
+    assert events[0]['allDay'] is True
+
+
+def test_hcc_calendar_cards_use_explicit_date_and_event_link():
+    soup = BeautifulSoup('''
+        <div class="post-body">
+          <time datetime="2027-01-12 09:00:00 -0500">January 12</time>
+          <a href="/a/calendar/2027/1#event-42">view all events</a>
+          <div class="post--title"><h2>Office Hours</h2></div>
+          <p><strong>Where:</strong> Hagerstown Community College</p>
+          <div class="description">Meet an entrepreneur in residence.</div>
+        </div>
+        <div class="post-body"><h2>Not a calendar event</h2></div>
+    ''', 'html.parser')
+    events = scrape_web_events._extract_events_from_page(soup, 'https://incubatorhcc.com/events')
+    assert len(events) == 1
+    assert events[0]['name'] == 'Office Hours'
+    assert events[0]['startDate'] == '2027-01-12T09:00:00-05:00'
+    assert events[0]['url'] == 'https://incubatorhcc.com/a/calendar/2027/1#event-42'
+    assert events[0]['location']['name'] == 'Hagerstown Community College'
+    assert events[0]['endTime'] == ''
+
+
 def test_parses_timezone_aware_ics_event():
     payload = b'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nSUMMARY:Park walk\r\nDTSTART:20991010T140000Z\r\nDTEND:20991010T150000Z\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n'
     events = scrape_web_events._parse_ics_events(payload, 'https://example.org/calendar')

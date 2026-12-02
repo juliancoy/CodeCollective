@@ -7,6 +7,25 @@ where available; events are deduplicated against all other sources downstream.
 
 sources = [
     {
+        "name": "SNF Parkway — creative technology events",
+        "url": "https://parkway.eventive.org/Public_Events_Calendar",
+        "source_kind": "web_events_page",
+        "title_pattern": r"tech|creative|emergence",
+        "tags": ["Culture", "Tech Community", "Education"],
+    },
+    {
+        "name": "The Incubators at Hagerstown Community College",
+        "url": "https://incubatorhcc.com/events",
+        "source_kind": "web_events_page",
+        "tags": ["Startup", "Business", "Education"],
+    },
+    {
+        "name": "1 Million Cups Baltimore",
+        "url": "https://www.1millioncups.com/s/account/0014W000039mdtnQAA/baltimore-md",
+        "source_kind": "one_million_cups",
+        "tags": ["Startup", "Business", "Professional Networking"],
+    },
+    {
         "name": "Impact Maryland — The Banner",
         "url": "https://impactmaryland.thebaltimorebanner.com/",
         "source_kind": "banner_events",
@@ -130,12 +149,6 @@ sources.extend([{'name': 'Nava Baltimore civic technology events',
  {'name': 'Johns Hopkins Technology Ventures Baltimore events',
   'url': 'https://ventures.jhu.edu/events/',
   'location_pattern': 'Baltimore|1812 Ashland|R[. ]+House',
-  'source_kind': 'web_events_page',
-  'tags': ['Technology', 'Tech Community']},
- {'name': 'Maryland Tech Council member community calendar',
-  'url': 'https://www.mdtechcouncil.com/membership/events/calendar/list/',
-  'location_pattern': 'Baltimore|Columbia|WebEx|Virtual',
-  'title_pattern': r'\bAI\b|artificial intelligence|cyber|software|tech|data|biopharma|innovation',
   'source_kind': 'web_events_page',
   'tags': ['Technology', 'Tech Community']},
  {'name': 'JHU AI and Human Learning symposium',

@@ -547,6 +547,10 @@ def fetch_events_from_source(source, city):
                 title_pattern=source.get("title_pattern")
             ),
         ),
+        "one_million_cups": (
+            "Fetching events from",
+            lambda: importlib.import_module("scrape_1mc").scrape(source_url),
+        ),
         "empowerdc_events": (
             "Fetching events from",
             lambda: scrape_empowerdc.scrape(source_url),

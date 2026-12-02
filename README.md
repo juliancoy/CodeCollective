@@ -80,6 +80,47 @@ or tenant origin.
 
 ## Calendar feed to org-backend
 
+### Technical.ly source coverage (2026-11-25)
+
+The November 4, 11, 18 and 25 Maryland newsletters were checked against the
+existing regional source lists. Public organizer URLs belong in
+`*/event_sources.py` and institutional calendars in
+`baltimore/extra_event_sources.py`; email tracking URLs and recipient data do not.
+The existing nightly calendar workflow loads these lists. This audit does not
+install an inbox reader or automatically discover new organizers in future mail.
+
+| November 25 calendar item | Source and coverage |
+| --- | --- |
+| Big Table Institute: Systems Change & the Impact Economy | Virtual course page added; host returned HTTP 403. All six December sessions are also in `virtual/manual_events.json`. |
+| 1 Million Cups Baltimore | Official community page wired to the existing scraper; its JavaScript-only response is recorded as unavailable, not an empty successful calendar. The December 2 meeting is in `baltimore/manual_events.json`; the published schedule supplies its 8:45 AM start, with no assumed end time. |
+| Baltimore Tech Holiday Happy Hour | Robotics Club organizer added, plus the direct event because the organizer payload omits it. |
+| AI Upskilling for Healthcare Careers | Upskilling Labs moved from DC to `multicity`, allowing the BioPark event to route to Baltimore. |
+| MoCo Code & Coffee | Existing DC Meetup group retained. |
+| Engineering and Business Networking | Strive organizer added to `multicity`; direct December 30 event retained because its organizer payload exposes only the first 12 of 2,000 events. Full organizer pagination is not implemented. The December 30 listing is also in `baltimore/manual_events.json` as a fallback; normal deduplication suppresses the scraped copy. |
+| BioHub Maryland | Current MTC calendar added to `multicity`, removing the old Baltimore-only location restriction. The official January 12 registration page is also configured under DC/Rockville. |
+
+Earlier editions add Colado Latino Network, Tyler Roper's Bmore Tech events,
+Kevin Carter's entrepreneurship events, Dominique Owens' Temperaments in Tech,
+HCC's institutional calendar, and Parkway's public creative-technology feed.
+Existing HCEDA, Baltimore Climate Tech, 4MLK and Towson Blackthorn sources cover
+Practical AI, Climate Tech Meetup, Bmore Lore and Sports and Technology.
+Past events are still subject to the normal upcoming-event filter; the HCC index
+no longer lists the November Spark Tank occurrence.
+
+Partner announcements add K Street Capital's CRUSH event, Penn Center for
+Innovation's calendar and multi-city Eventbrite organizer, the direct Celebration of
+Innovation listing, and the Pittsburgh Builders Conference announcement.
+Eventbrite detail scraping now reads structured event metadata instead of
+mistaking its newer layout for an ended event. HCC and Eventive use explicit
+published dates; Builders retains date-only precision.
+
+MTC's main calendar and PCI's website also returned HTTP 403 during the audit;
+their alternate registration/Eventbrite sources are separate from those failures.
+Big Table and 1 Million Cups still need a readable live feed before full coverage
+can be claimed. Do not substitute newsletter dates or publication dates for
+scraped event data. Host validation runs and code fingerprints are recorded in
+the local `.test-log.jsonl`, with output in `.test-output/newsletter-*.log`.
+
 `update-calendar.yml` can now push newly generated events + organizations into the org backend ingest endpoint.
 
 Configure these repository secrets in `CodeCollective`:

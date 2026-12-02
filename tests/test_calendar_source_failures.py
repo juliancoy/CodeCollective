@@ -1,10 +1,57 @@
 import unittest
+import json
 from unittest.mock import Mock, patch
 
-from genCalendar import collect_west_virginia_events, fetch_events_from_source
+from genCalendar import collect_west_virginia_events, fetch_events_from_source, _route_multicity_events_to_city
 
 
 class CalendarSourceFailureTests(unittest.TestCase):
+    @patch("scrape_eventbrite.polite_get")
+    def test_eventbrite_modern_layout_keeps_future_event_and_cancellation_status(self, get):
+        from scrape_eventbrite import parse_eventbrite_event
+        event = {'@type': 'SocialEvent', 'name': 'Holiday Happy Hour',
+                 'startDate': '2026-12-09T17:00:00-05:00',
+                 'endDate': '2026-12-09T20:00:00-05:00',
+                 'url': 'https://www.eventbrite.com/e/event-tickets-123',
+                 'eventStatus': 'https://schema.org/EventCancelled',
+                 'location': {'name': 'Checkerspot', 'address': {'streetAddress': 'Baltimore, MD'}}}
+        response = Mock()
+        response.text = '<h1 class="new-layout">Holiday Happy Hour</h1>' + '<script type="application/ld+json">' + json.dumps(event) + '</script>'
+        get.return_value = response
+        events = parse_eventbrite_event(event['url'])
+        self.assertEqual(len(events), 1)
+        self.assertEqual(events[0]['startDate'], event['startDate'])
+        self.assertEqual(events[0]['location']['name'], 'Checkerspot')
+        self.assertEqual(events[0]['status'], 'CANCELLED')
+
+    def test_upskilling_feed_is_shared_and_baltimore_event_routes_to_baltimore(self):
+        from dc.event_sources import sources as dc_sources
+        from multicity.event_sources import sources as shared_sources
+        url = 'https://luma.com/theupskillinglabs'
+        self.assertEqual(sum(s['url'] == url for s in shared_sources), 1)
+        self.assertFalse(any(s['url'] == url for s in dc_sources))
+        event = {'name': 'AI Upskilling for Healthcare Careers',
+                 'startDate': '2026-12-10T22:00:00Z',
+                 'location': {'name': 'University of Maryland BioPark',
+                              'address': '801 W Baltimore St, Baltimore, MD 21201, USA'}}
+        self.assertEqual(len(_route_multicity_events_to_city([event], 'baltimore')), 1)
+        self.assertEqual(_route_multicity_events_to_city([event], 'dc'), [])
+
+    @patch("scrape_1mc.polite_get")
+    def test_one_million_cups_app_shell_reports_unavailable_data(self, get):
+        response = Mock()
+        response.text = '<script src="/s/sfsites/app.js"></script><div>Loading</div>'
+        get.return_value = response
+        source = {
+            "url": "https://www.1millioncups.com/s/account/0014W000039mdtnQAA/baltimore-md",
+            "source_kind": "one_million_cups",
+        }
+        events, unmatched, errors = fetch_events_from_source(source, "baltimore")
+        self.assertEqual(events, [])
+        self.assertEqual(unmatched, [])
+        self.assertEqual(len(errors), 1)
+        self.assertIn("event data unavailable", errors[0]["error"])
+
     @patch("genCalendar.scrape_tribe.scrape")
     def test_tribe_source_uses_api_feed_and_public_event_page(self, scrape):
         scrape.return_value = [

@@ -1,6 +1,25 @@
 from city_source_taxonomy import apply_city_source_taxonomy
 
 sources = [
+    {
+        # Official registration page remains readable when the MTC calendar
+        # presents an access challenge. The venue is in Rockville.
+        "name": "BioHub Maryland — Introduction to Biopharma Manufacturing",
+        "url": "https://members.mdtechcouncil.com/ap/Events/Register/3BF01AbtYCQCg",
+        "source_kind": "web_events_page",
+        "tags": ["Science", "Health", "Education"],
+    },
+    {
+        "name": "Temperaments in Tech — Dominique Owens",
+        "url": "https://api.lu.ma/user/profile/events-hosting?user_api_id=usr-1TOSLAtRqGkzIdT",
+        "tags": ["Tech Community", "Career Growth", "Professional Networking"],
+    },
+    {
+        "name": "K Street Capital — CRUSH 2026",
+        "url": "https://luma.com/dzriu6tg",
+        "source_kind": "luma_event",
+        "tags": ["Startup", "Business", "Professional Networking"],
+    },
     {"url": "https://startdmv.org/events", "group_name": "StartDMV", "source_kind": "startdmv", "tags": ["Tech Community", "Startup", "Business"]},
     {"url": "https://dc.aitinkerers.org/", "group_name": "AI Tinkerers DC", "source_kind": "web_events_page", "tags": ["Tech Skills", "AI", "Tech Community"]},
     {"url": "https://luma.com/aibuildclub", "group_name": "AI Build Club DC", "tags": ["Tech Skills", "AI", "Tech Community"]},
@@ -55,7 +74,6 @@ sources = [
     {"url": "https://luma.com/pgpforcrypto", "tags": ["Finance", "Crypto", "Web3"]},
     {"url": "https://luma.com/bitcoindistrict", "tags": ["Finance", "Crypto", "Web3"]},
     {"url": "https://luma.com/stationdc", "tags": ["Startup", "Business"]},
-    {"url": "https://luma.com/theupskillinglabs", "tags": ["Tech Community", "Career Growth"]},
     {"url": "https://luma.com/aic-dc-2-9", "tags": ["Tech Skills", "AI"]},
     {"url": "https://luma.com/dcnightowls", "tags": ["Tech Community"]},
     {"url": "https://luma.com/seecinstitute", "tags": ["Tech Skills", "Cybersecurity"]},

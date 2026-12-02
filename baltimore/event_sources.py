@@ -18,6 +18,13 @@ sources = [
         "title_pattern": r"^HBCUniverse Summit 2027$",
         "tags": ["Tech Community", "Business", "Education", "Professional Networking"],
     },
+    # Technical.ly Maryland newsletters, November 2026: follow organizers so
+    # future editions' events are collected without copying email tracking URLs.
+    {
+        "name": "Baltimore Robotics Club",
+        "url": "https://www.eventbrite.com/o/baltimore-robotics-club-14523243009",
+        "tags": ["Tech Community", "Robotics", "Education"],
+    },
     {
         # Not listed in the organizer's public upcomingEvents payload.
         "name": "Baltimore Tech Holiday Happy Hour 2026",
@@ -33,6 +40,28 @@ sources = [
         "name": "Tech Party Tuesday",
         "url": "https://luma.com/p2vmc4zz",
         "tags": ["Tech Community", "Community Organizing", "Politics"],
+    },
+    {
+        # Retain the newsletter detail link: Strive's organizer page only
+        # exposes its first page of nationwide events.
+        "name": "Strive — Engineering and Business Networking, Ellicott City",
+        "url": "https://www.eventbrite.com/e/engineering-and-business-networking-elevating-your-potential-ellicott-c-tickets-1993051682233",
+        "tags": ["Business", "Professional Networking"],
+    },
+    {
+        "name": "Colado Latino Network",
+        "url": "https://www.eventbrite.com/o/colado-latino-network-120984150036",
+        "tags": ["Business", "Professional Networking", "Community"],
+    },
+    {
+        "name": "Bmore Tech Trek — Tyler Roper",
+        "url": "https://api.lu.ma/user/profile/events-hosting?user_api_id=usr-RYQ0FQG7pFuUof8",
+        "tags": ["Tech Community", "AI", "Professional Networking"],
+    },
+    {
+        "name": "Kevin Carter — Baltimore entrepreneurship events",
+        "url": "https://api.lu.ma/user/profile/events-hosting?user_api_id=usr-lMWWZhTe9zTD0A9",
+        "tags": ["Business", "Startup", "Community"],
     },
     {
         "name": "Words, Wings & Wine",
