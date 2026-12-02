@@ -2,6 +2,22 @@ from city_source_taxonomy import apply_city_source_taxonomy
 from urllib.parse import urlparse
 
 sources = [
+    # Event announcements received at julian@codecollective.us. Prefer the
+    # organizer's complete calendar so later events arrive automatically.
+    {
+        "name": "Baltimore Welcome Week",
+        "url": "https://luma.com/baltimorewelcomeweek",
+        "tags": ["Community", "Belonging", "Professional Networking"],
+    },
+    {
+        # Eventnoire's page also renders unrelated discovery cards, so retain
+        # only this organizer-confirmed Baltimore summit.
+        "name": "HBCUniverse Summit",
+        "url": "https://www.eventnoire.com/events/hbcuniverse-summit-2027",
+        "source_kind": "web_events_page",
+        "title_pattern": r"^HBCUniverse Summit 2027$",
+        "tags": ["Tech Community", "Business", "Education", "Professional Networking"],
+    },
     {
         "name": "Words, Wings & Wine",
         "url": "https://wordswingsandwine.com/",
