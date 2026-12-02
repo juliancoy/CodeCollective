@@ -20,15 +20,15 @@ const rows = JSON.parse(fs.readFileSync(snapshotPath, 'utf8')) as RawEvent[];
 const events = normalizeEvents(rows, { tz: ET, now: NOW });
 
 describe('the committed Baltimore snapshot', () => {
-  it('is the feed we profiled, 1,695 rows', () => {
-    expect(rows).toHaveLength(1695);
+  it('contains the profiled feed plus the two December tech events', () => {
+    expect(rows).toHaveLength(1697);
   });
 
   it('keeps every occurrence, losing none to a shared upstream id', () => {
     // 18 time.ly ids are reused across a whole recurring series. Keying on the
     // id alone collapsed 161 real events out of the calendar.
     expect(new Set(events.map((e) => e.key)).size).toBe(events.length);
-    expect(events).toHaveLength(1695);
+    expect(events).toHaveLength(1697);
   });
 
   it('normalizes without losing rows to parse errors', () => {
@@ -43,11 +43,11 @@ describe('the committed Baltimore snapshot', () => {
     expect(events.length).toBeGreaterThan(1600);
   });
 
-  it('reports 104 organizers, the 105 raw names with the two Luma handles merged', () => {
-    // The feed carries 105 distinct organizer strings, two of which are
+  it('reports 105 organizers, with the two Luma handles merged', () => {
+    // The feed carries two organizer strings that are
     // internal handles ("Luma User cTlmPNsi6jHYweP"). Both now display as
     // "Independent organizer", so they count once.
-    expect(organizerCount(events)).toBe(104);
+    expect(organizerCount(events)).toBe(105);
     expect(events.some((e) => /^Luma User/i.test(e.orgName))).toBe(false);
     expect(events.some((e) => e.orgName === 'Independent organizer')).toBe(true);
   });
@@ -94,18 +94,18 @@ describe('the committed Baltimore snapshot', () => {
     expect(full.get('politics')).toBe(265);
     expect(full.get('faith')).toBe(265);
     expect(full.get('government')).toBe(233);
-    expect(full.get('technology')).toBe(73);
+    expect(full.get('technology')).toBe(75);
     expect(full.get('finance')).toBe(25);
     // Technology really is a small slice, which is why the rail leads with it.
     expect((full.get('technology')! / all.length) * 100).toBeLessThan(5);
     expect(bySector.get('technology')).toBeGreaterThan(60);
   });
 
-  it('places 773 events, the 798 with coordinates less the 25 that are online', () => {
+  it('places 775 events, the 800 with coordinates less the 25 that are online', () => {
     const all = normalizeEvents(rows, { tz: ET, now: new Date('2000-01-01T00:00:00Z') });
-    // 798 rows carry coordinates, but 25 of those name a screen rather than a
+    // 800 rows carry coordinates, but 25 of those name a screen rather than a
     // place, and an online event has nothing to pin.
-    expect(countMappable(all)).toBe(773);
+    expect(countMappable(all)).toBe(775);
     expect(all.filter((e) => e.online)).toHaveLength(70);
     expect(all.filter((e) => e.online && e.coords !== null)).toHaveLength(0);
     // The map note has to account for the rest.
@@ -141,7 +141,19 @@ describe('the committed Baltimore snapshot', () => {
   it('has a fresh scrape timestamp for the freshness line', () => {
     const newest = newestScrape(events);
     expect(newest).not.toBeNull();
-    expect(newest!.toISOString()).toBe('2026-09-25T12:08:02.924Z');
+    expect(newest!.toISOString()).toBe('2026-12-02T00:44:06.679Z');
+  });
+
+  it('includes the AI build hackathon and the Eventbrite Checkerspot meetup', () => {
+    const hackathon = events.find((e) => e.title === "B'more Tech Hackathon");
+    expect(hackathon?.venue).toBe('Digital Harbor Tech Lab');
+    expect(hackathon?.url).toBe('https://luma.com/yfd1ajxu');
+
+    const meetup = events.find((e) => e.title === 'Baltimore Tech Holiday Happy Hour 2026');
+    expect(meetup?.venue).toBe('Checkerspot Brewing Company');
+    expect(meetup?.url).toBe(
+      'https://www.eventbrite.com/e/baltimore-tech-holiday-happy-hour-2026-tickets-2004030637584',
+    );
   });
 
   it('holds every event to a valid absolute url', () => {
