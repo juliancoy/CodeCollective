@@ -9,26 +9,12 @@ import {
   type PredicateContext,
 } from './filters';
 import { isPlaceholderTitle } from './display';
-import { TIME_OF_DAY_LABEL, TIME_OF_DAY_ORDER, isLive, timeOfDayOf } from './time';
-import type { CalEvent, SectorId, TimeOfDay } from './types';
-
-/** How many events a day may hold before it is split into day parts. */
-export const SPLIT_THRESHOLD = 24;
-/** How many of a subgroup's events show before the expander. */
-export const SUBGROUP_PREVIEW = 8;
-
-export type TimeGroupModel = {
-  id: TimeOfDay | 'now';
-  label: string;
-  events: CalEvent[];
-};
+import type { CalEvent, SectorId } from './types';
 
 export type DaySectionModel = {
   dayKey: string;
   count: number;
   events: CalEvent[];
-  /** Non-null when the day is split into "Happening now" and/or day parts. */
-  groups: TimeGroupModel[] | null;
 };
 
 export type Relaxation = {
@@ -61,54 +47,6 @@ export type Derived = {
   /** True when no filter and no search is narrowing the list. */
   pristine: boolean;
 };
-
-/**
- * Split a day into "Happening now" plus day parts.
- *
- * Today is grouped whenever something is live, so the live events lead. Any day
- * over the threshold is grouped so that 105 rows arrive in readable runs
- * instead of one wall.
- */
-function groupDay(
-  events: CalEvent[],
-  opts: { isToday: boolean; now: Date; tz: string },
-): TimeGroupModel[] | null {
-  const live = opts.isToday ? events.filter((e) => isLive(e, opts.tz, opts.now)) : [];
-  const needsSplit = events.length > SPLIT_THRESHOLD;
-
-  if (live.length === 0 && !needsSplit) return null;
-
-  const groups: TimeGroupModel[] = [];
-  if (live.length > 0) {
-    groups.push({ id: 'now', label: 'Happening now', events: live });
-  }
-
-  const rest = live.length > 0 ? events.filter((e) => !live.includes(e)) : events;
-
-  if (!needsSplit) {
-    // Only the live subgroup was needed; the rest stays one run.
-    if (rest.length > 0) {
-      const part = timeOfDayOf(rest[0]!.start, opts.tz);
-      groups.push({ id: part, label: 'Later today', events: rest });
-    }
-    return groups;
-  }
-
-  const buckets = new Map<TimeOfDay, CalEvent[]>();
-  for (const e of rest) {
-    const part = timeOfDayOf(e.start, opts.tz);
-    const list = buckets.get(part);
-    if (list) list.push(e);
-    else buckets.set(part, [e]);
-  }
-  for (const part of TIME_OF_DAY_ORDER) {
-    const list = buckets.get(part);
-    if (list && list.length > 0) {
-      groups.push({ id: part, label: TIME_OF_DAY_LABEL[part], events: list });
-    }
-  }
-  return groups;
-}
 
 export type PipelineContext = PredicateContext & {
   now: Date;
@@ -153,24 +91,16 @@ export function derive(
   const tideCounts = countByDay(exceptDate);
   const sectorCounts = countBySector(exceptSector);
 
-  const todayKey = ctx.todayKey;
   const days: DaySectionModel[] = [];
   let current: { dayKey: string; events: CalEvent[] } | null = null;
   for (const e of filtered) {
     if (!current || current.dayKey !== e.dayKey) {
       current = { dayKey: e.dayKey, events: [] };
-      days.push({ dayKey: e.dayKey, count: 0, events: current.events, groups: null });
+      days.push({ dayKey: e.dayKey, count: 0, events: current.events });
     }
     current.events.push(e);
   }
-  for (const day of days) {
-    day.count = day.events.length;
-    day.groups = groupDay(day.events, {
-      isToday: day.dayKey === todayKey,
-      now: ctx.now,
-      tz: ctx.tz,
-    });
-  }
+  for (const day of days) day.count = day.events.length;
 
   const mappable = filtered.filter((e) => e.coords !== null);
 

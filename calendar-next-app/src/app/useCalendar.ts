@@ -1,7 +1,7 @@
 import { use, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { cityZone, getCity } from '../data/cities';
 import { eventsPromise, invalidateEvents } from '../data/fetchEvents';
-import { activeFilterCount, type FilterState } from '../data/filters';
+import { activeFilterCount } from '../data/filters';
 import { newestScrape, normalizeEvents, organizerCount } from '../data/normalize';
 import { derive, type Derived } from '../data/pipeline';
 import { EventSearch, buildSearchIndexWhenIdle } from '../data/search';
@@ -56,8 +56,6 @@ export type Calendar = {
   feedSource: 'live' | 'session' | 'snapshot';
   snapshotDate: string | null;
   derived: Derived;
-  /** Changes only when a filter changes, so the agenda keeps its scroll depth. */
-  resetToken: string;
   filtersActive: number;
   retry: () => void;
 };
@@ -122,27 +120,6 @@ export function useCalendar(): Calendar {
     window.location.reload();
   }, [url.city]);
 
-  const f: FilterState = url.filters;
-  const resetToken = useMemo(
-    () =>
-      [
-        url.city,
-        f.datePreset,
-        f.from,
-        f.to,
-        f.timesOfDay.join('.'),
-        f.timeStart,
-        f.timeEnd,
-        f.outsideWorkHours,
-        f.sectors.join('.'),
-        f.lens,
-        f.lensCategories.join('.'),
-        f.nearCoords ? `${f.nearCoords.lat},${f.nearCoords.lng},${f.radiusMiles}` : '',
-        f.query,
-      ].join('|'),
-    [url.city, f],
-  );
-
   return {
     url,
     actions,
@@ -159,7 +136,6 @@ export function useCalendar(): Calendar {
     feedSource: feed.source,
     snapshotDate: feed.snapshotDate,
     derived,
-    resetToken,
     filtersActive: activeFilterCount(url.filters),
     retry,
   };

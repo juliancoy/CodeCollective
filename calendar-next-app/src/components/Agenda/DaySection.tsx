@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import { SUBGROUP_PREVIEW, type DaySectionModel, type TimeGroupModel } from '../../data/pipeline';
+import type { DaySectionModel } from '../../data/pipeline';
 import { diffDayKeys, formatLongDay, tideLabels } from '../../data/time';
 import { EventRow } from './EventRow';
 
@@ -46,52 +45,6 @@ function RowList({
   );
 }
 
-/** A run of rows under one subheading, with the rest behind an expander. */
-function TimeGroup({ group, ...rest }: { group: TimeGroupModel } & RowListProps) {
-  const [expanded, setExpanded] = useState(false);
-  const isLive = group.id === 'now';
-  // Live events are never hidden behind an expander.
-  const shown = expanded || isLive ? group.events : group.events.slice(0, SUBGROUP_PREVIEW);
-  const hidden = group.events.length - shown.length;
-
-  return (
-    <div>
-      <h3
-        className="t-group flex items-center gap-2 px-3 pt-3 pb-1"
-        style={{ color: 'var(--ink-2)' }}
-      >
-        {isLive ? (
-          /* Gold as a filled chip, never as a dot or as ink: on white it
-             measures 1.9:1 either way. */
-          <span
-            className="live-dot flex items-center gap-1.5 rounded-[var(--r-pill)] px-2 py-[2px]"
-            style={{ background: 'var(--gold)', color: 'var(--gold-ink)' }}
-          >
-            {group.label}
-            <span className="tnum">{group.events.length}</span>
-          </span>
-        ) : (
-          <>
-            <span>{group.label}</span>
-            <span className="tnum">{group.events.length}</span>
-          </>
-        )}
-      </h3>
-      <RowList events={shown} {...rest} />
-      {hidden > 0 && (
-        <button
-          type="button"
-          onClick={() => setExpanded(true)}
-          className="t-meta w-full rounded-[var(--r-card)] px-3 py-3 text-left"
-          style={{ color: 'var(--brand-on-bg)' }}
-        >
-          Show {hidden} more {group.label.toLowerCase()} event{hidden === 1 ? '' : 's'}
-        </button>
-      )}
-    </div>
-  );
-}
-
 /**
  * v1 gave each day a full-width header band, so a loud horizontal rule cut the
  * list every few rows. v2 moves the date into a sticky gutter beside its rows:
@@ -105,11 +58,7 @@ export function DaySection({ day, tz, todayKey, isPhone, ...rest }: DaySectionPr
   const isToday = delta === 0;
   const fullDate = formatLongDay(day.dayKey, tz);
 
-  const body = day.groups ? (
-    day.groups.map((g) => <TimeGroup key={g.id} group={g} tz={tz} {...rest} />)
-  ) : (
-    <RowList events={day.events} tz={tz} {...rest} />
-  );
+  const body = <RowList events={day.events} tz={tz} {...rest} />;
 
   if (isPhone) {
     return (

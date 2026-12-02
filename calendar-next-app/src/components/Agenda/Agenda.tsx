@@ -1,16 +1,7 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import type { DaySectionModel } from '../../data/pipeline';
 import { useMediaQuery } from '../../app/layoutHooks';
 import { DaySection } from './DaySection';
-
-/** How many day sections the sentinel adds each time it comes into view. */
-const BATCH = 14;
-/**
- * The first paint renders fewer. Today alone can hold 105 events, so a full
- * 14-day first slice put ~350 rows on the main thread before anything was
- * interactive. The sentinel fills the rest in immediately.
- */
-const FIRST_BATCH = 3;
 
 export type AgendaProps = {
   days: DaySectionModel[];
@@ -23,12 +14,6 @@ export type AgendaProps = {
   /** Called with the topmost visible day, to drive the tide line's active day. */
   onVisibleDayChange: (dayKey: string) => void;
   /**
-   * Changes only when a filter changes. The clock ticks every minute, which
-   * rebuilds `days`, and resetting on that would yank a scrolled visitor back
-   * to the first batch once a minute.
-   */
-  resetToken: string;
-  /**
    * Slotted in after today's section, so today's events stay above the fold
    * and the interlude reads as a break in the list rather than a banner.
    */
@@ -36,10 +21,9 @@ export type AgendaProps = {
 };
 
 /**
- * Day sections render in batches rather than all 262 at once, and each section
- * carries `content-visibility: auto` so off-screen days cost no layout. The
- * list is the accessible equivalent of the map, so nothing is virtualized away
- * from the accessibility tree once it has been rendered.
+ * Every matching event stays in the document. Day sections use
+ * `content-visibility: auto` so off-screen days avoid unnecessary layout work
+ * without hiding events behind pagination, grouping, or expanders.
  */
 export function Agenda({
   days,
@@ -50,33 +34,10 @@ export function Agenda({
   onOpen,
   onHover,
   onVisibleDayChange,
-  resetToken,
   interlude,
 }: AgendaProps) {
   const isPhone = useMediaQuery('(max-width: 767px)');
-  const [limit, setLimit] = useState(FIRST_BATCH);
-  const sentinelRef = useRef<HTMLDivElement | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
-
-  // A new filter result starts the list again from the top batch.
-  useEffect(() => {
-    setLimit(FIRST_BATCH);
-  }, [resetToken]);
-
-  useEffect(() => {
-    const el = sentinelRef.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          setLimit((n) => (n >= days.length ? n : n + BATCH));
-        }
-      },
-      { rootMargin: '600px 0px' },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [days.length, limit]);
 
   // Scroll spy: the active day follows the topmost visible day header.
   useEffect(() => {
@@ -100,13 +61,11 @@ export function Agenda({
     );
     for (const h of headers) io.observe(h);
     return () => io.disconnect();
-  }, [limit, days, onVisibleDayChange]);
-
-  const shown = days.slice(0, limit);
+  }, [days, onVisibleDayChange]);
 
   return (
     <div ref={rootRef}>
-      {shown.map((day, i) => (
+      {days.map((day, i) => (
         <div key={day.dayKey}>
           <DaySection
             day={day}
@@ -124,14 +83,6 @@ export function Agenda({
             : null}
         </div>
       ))}
-
-      {limit < days.length && (
-        <div ref={sentinelRef} className="px-4 py-8">
-          <p className="t-meta" style={{ color: 'var(--ink-2)' }}>
-            Loading more days…
-          </p>
-        </div>
-      )}
     </div>
   );
 }

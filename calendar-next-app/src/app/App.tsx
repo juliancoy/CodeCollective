@@ -283,7 +283,6 @@ function Calendar() {
         onOpen={onOpen}
         onHover={onHover}
         onVisibleDayChange={onVisibleDayChange}
-        resetToken={cal.resetToken}
         interlude={
           <Suspense fallback={null}>
             <Interlude
