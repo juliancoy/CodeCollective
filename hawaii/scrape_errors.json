@@ -1,1 +1,12 @@
-[]
+[
+    {
+        "timestamp": "2026-12-01T21:06:16.830404-05:00",
+        "city": "hawaii",
+        "stage": "source_fetch",
+        "error": "404 Client Error: Not Found for url: https://www.eventbrite.com/e/energyconnect-virtual-networking-event-for-energy-utility-experts-honolulu-tickets-1434402910719",
+        "source_url": "https://www.eventbrite.com/e/energyconnect-virtual-networking-event-for-energy-utility-experts-honolulu-tickets-1434402910719",
+        "source_kind": "eventbrite_event",
+        "error_type": "HTTPError",
+        "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/CodeCollective/CodeCollective/genCalendar.py\", line 630, in fetch_events_from_source\n    return apply_source_metadata(fetcher(), source), unmatched_sources, error_entries\n                                 ^^^^^^^^^\n  File \"/home/runner/work/CodeCollective/CodeCollective/genCalendar.py\", line 490, in <lambda>\n    lambda: scrape_eventbrite.parse_eventbrite_event(source_url),\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/CodeCollective/CodeCollective/scrape_eventbrite.py\", line 21, in parse_eventbrite_event\n    response.raise_for_status()\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/requests/models.py\", line 1167, in raise_for_status\n    raise HTTPError(http_error_msg, response=self)\nrequests.exceptions.HTTPError: 404 Client Error: Not Found for url: https://www.eventbrite.com/e/energyconnect-virtual-networking-event-for-energy-utility-experts-honolulu-tickets-1434402910719\n"
+    }
+]
