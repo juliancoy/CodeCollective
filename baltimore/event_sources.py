@@ -19,6 +19,22 @@ sources = [
         "tags": ["Tech Community", "Business", "Education", "Professional Networking"],
     },
     {
+        # Not listed in the organizer's public upcomingEvents payload.
+        "name": "Baltimore Tech Holiday Happy Hour 2026",
+        "url": "https://www.eventbrite.com/e/baltimore-tech-holiday-happy-hour-2026-tickets-2004030637584",
+        "tags": ["Tech Community", "Professional Networking"],
+    },
+    {
+        "name": "Merry Murmuration",
+        "url": "https://www.eventbrite.com/e/merry-murmuration-a-holiday-happy-hour-confluence-of-eco-optimists-tickets-2004957936159",
+        "tags": ["Environment", "Climate", "Community", "Professional Networking"],
+    },
+    {
+        "name": "Tech Party Tuesday",
+        "url": "https://luma.com/p2vmc4zz",
+        "tags": ["Tech Community", "Community Organizing", "Politics"],
+    },
+    {
         "name": "Words, Wings & Wine",
         "url": "https://wordswingsandwine.com/",
         "ticket_url": "https://www.ticketmaster.com/words-wings-wine-tickets/artist/3934524",

@@ -25,9 +25,10 @@ def parse_luma_event_page(url):
         return None
     
     # Extract basic event info
+    description_mirror = event_data.get('description_mirror') or {}
     event_info = {
         'name': event_data['event']['name'],
-        'description': clean_description(event_data['description_mirror']['content']),
+        'description': clean_description(description_mirror.get('content') or []),
         'startDate': event_data['event']['start_at'],
         'endTime': event_data['event']['end_at'],
         'timezone': event_data['event']['timezone'],
