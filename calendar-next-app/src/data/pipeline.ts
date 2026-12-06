@@ -1,6 +1,5 @@
 import {
   buildPredicates,
-  isPristine,
   countBySector,
   countMappable,
   resolveDateRange,
@@ -41,8 +40,6 @@ export type Derived = {
   localityCounts: Array<{ name: string; count: number }>;
   /** How many of the filtered events are online rather than in a place. */
   onlineCount: number;
-  /** True when no filter and no search is narrowing the list. */
-  pristine: boolean;
 };
 
 export type PipelineContext = PredicateContext & {
@@ -125,7 +122,6 @@ export function derive(
     dateRange: resolveDateRange(state, ctx.todayKey, ctx.todayWeekday),
     localityCounts,
     onlineCount,
-    pristine: isPristine(state),
   };
 }
 

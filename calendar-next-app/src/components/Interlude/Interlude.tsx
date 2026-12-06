@@ -1,42 +1,13 @@
 import { useMemo, useState } from 'react';
 import { FEATURE_TITLE } from '../../data/feature';
-import { addDaysToKey, diffDayKeys, formatShortDay, formatTime, tideLabels } from '../../data/time';
+import { formatShortDay, formatTime, tideLabels } from '../../data/time';
 import type { CalEvent } from '../../data/types';
 
 export type InterludeProps = {
   events: CalEvent[];
   tz: string;
-  todayKey: string;
-  /** 0 = Sunday, in the city's zone. */
-  todayWeekday: number;
-  /** True when a filter or a search is active, which hides the interlude. */
-  suppressed: boolean;
   onOpen: (key: string) => void;
-  onSeeAll: () => void;
 };
-
-const TECH_FIRST = new Set(['technology', 'entrepreneurship', 'makerspace']);
-
-/**
- * Pick up to eight, by a rule a visitor could be told:
- * Code Collective first, then anything with a picture, then the builder
- * sectors, then earliest start. No scoring, no surprises.
- */
-function pickWeekend(events: CalEvent[], from: string, to: string): CalEvent[] {
-  return events
-    .filter((e) => e.dayKey >= from && e.dayKey <= to)
-    .sort((a, b) => {
-      if (a.featured !== b.featured) return a.featured ? -1 : 1;
-      const aImg = a.image !== null;
-      const bImg = b.image !== null;
-      if (aImg !== bImg) return aImg ? -1 : 1;
-      const aTech = TECH_FIRST.has(a.primarySector);
-      const bTech = TECH_FIRST.has(b.primarySector);
-      if (aTech !== bTech) return aTech ? -1 : 1;
-      return a.start.getTime() - b.start.getTime();
-    })
-    .slice(0, 8);
-}
 
 /**
  * The poster fallback. Typographic, varies by sector, and never a generic
@@ -142,61 +113,28 @@ function Card({
   );
 }
 
-/**
- * An interlude in the agenda rather than a banner above it, inserted after
- * today so today's events keep the top of the page. Skipped from Friday to
- * Sunday, when the weekend is already the first thing you see.
- */
 export function Interlude({
   events,
   tz,
-  todayKey,
-  todayWeekday,
-  suppressed,
   onOpen,
-  onSeeAll,
 }: InterludeProps) {
-  const weekendIsHere = todayWeekday === 5 || todayWeekday === 6 || todayWeekday === 0;
-
-  const picks = useMemo(() => {
-    if (suppressed || weekendIsHere) return [];
-    const toSaturday = todayWeekday === 0 ? -1 : 6 - todayWeekday;
-    const sat = addDaysToKey(todayKey, toSaturday);
-    const sun = addDaysToKey(sat, 1);
-    if (diffDayKeys(todayKey, sat) < 0) return [];
-    return pickWeekend(events, sat, sun);
-  }, [events, todayKey, todayWeekday, suppressed, weekendIsHere]);
-
   const featured = useMemo(() => events.filter((e) => e.featured).slice(0, 8), [events]);
 
-  if (picks.length === 0 && featured.length === 0) return null;
-
-  const which = featured.length > 0 ? featured : picks;
-  const heading = featured.length > 0 ? FEATURE_TITLE : 'This weekend';
+  if (featured.length === 0) return null;
 
   return (
     <section className="py-5" aria-labelledby="interlude-heading">
       <div className="flex items-baseline justify-between gap-3 px-3">
         <h2 id="interlude-heading" className="t-section" style={{ color: 'var(--ink)' }}>
-          {heading}
+          {FEATURE_TITLE}
         </h2>
-        {featured.length === 0 && picks.length > 0 && (
-          <button
-            type="button"
-            onClick={onSeeAll}
-            className="t-meta shrink-0"
-            style={{ color: 'var(--brand-on-bg)', minHeight: 32 }}
-          >
-            See all {picks.length}
-          </button>
-        )}
       </div>
 
       <ul
         className="no-scrollbar m-0 mt-3 flex list-none gap-4 overflow-x-auto px-3 pb-1"
         style={{ scrollSnapType: 'x proximity' }}
       >
-        {which.map((e) => (
+        {featured.map((e) => (
           <Card key={e.key} event={e} tz={tz} onOpen={onOpen} />
         ))}
       </ul>

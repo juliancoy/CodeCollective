@@ -260,12 +260,25 @@ describe('status and provenance', () => {
     expect(
       normalizeEvent(
         raw({
-          url: 'https://redemmas.org/events/heart-hearth-holiday-zine-and-art-market/',
+          name: 'B’more on Rails Presents: Your Talks',
+          url: 'https://luma.com/2frsh7lc',
         }),
         opts,
       )!.featured,
     ).toBe(true);
-    expect(normalizeEvent(raw({ url: 'https://luma.com/bmore-on-rails' }), opts)!.featured).toBe(false);
+    expect(normalizeEvent(raw({ name: 'AI Walks Hackathon' }), opts)!.featured).toBe(true);
+    expect(normalizeEvent(raw({ source: 'https://luma.com/bmore-on-rails' }), opts)!.featured).toBe(true);
+    expect(normalizeEvent(raw({ source: 'https://lu.ma/Bmore_Climate' }), opts)!.featured).toBe(true);
+    expect(
+      normalizeEvent(
+        raw({
+          name: 'Unrelated event',
+          url: 'https://luma.com/unrelated',
+          source: 'https://luma.com/unrelated',
+        }),
+        opts,
+      )!.featured,
+    ).toBe(false);
   });
 
   it('keeps a multi-day end key and clears a same-day one', () => {

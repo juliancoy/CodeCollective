@@ -277,19 +277,6 @@ function Calendar() {
         flashKey={flashKey}
         onOpen={onOpen}
         onHover={onHover}
-        interlude={
-          <Suspense fallback={null}>
-            <Interlude
-              events={derived.filtered}
-              tz={cal.tz}
-              todayKey={cal.todayKey}
-              todayWeekday={cal.todayWeekday}
-              suppressed={!derived.pristine}
-              onOpen={onOpen}
-              onSeeAll={() => actions.applyFilters({ datePreset: 'weekend' })}
-            />
-          </Suspense>
-        }
       />
     );
 
@@ -329,6 +316,10 @@ function Calendar() {
         <p className="sr-only" role="status" aria-live="polite">
           {total === 1 ? '1 event' : `${total} events`}
         </p>
+
+        <Suspense fallback={null}>
+          <Interlude events={cal.events} tz={cal.tz} onOpen={onOpen} />
+        </Suspense>
 
         {isPhone && mapOn ? (
           /* The context rail is a desktop arrangement, not a replacement for

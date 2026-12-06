@@ -250,7 +250,7 @@ export function normalizeEvent(raw: RawEvent, opts: NormalizeOptions): CalEvent 
     primarySector: sectors[0] ?? 'other',
     tags,
     sourceGroup: cleanText(raw.source_group) || cleanText(raw.source) || 'Unknown source',
-    featured: isFeaturedEvent(cleanText(raw.url), eventTitle),
+    featured: isFeaturedEvent(cleanText(raw.url), eventTitle, cleanText(raw.source)),
     // The scrape stamp describes the pipeline, so it is always read in the
     // scrapers' own zone, never the city's or the viewer's.
     scrapedAt: validDate(raw.scrapeTime, FEED_ZONE),

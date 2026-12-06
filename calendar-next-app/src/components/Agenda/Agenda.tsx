@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import type { DaySectionModel } from '../../data/pipeline';
 import { useMediaQuery } from '../../app/layoutHooks';
 import { DaySection } from './DaySection';
@@ -11,11 +10,6 @@ export type AgendaProps = {
   flashKey: string | null;
   onOpen: (key: string) => void;
   onHover: (key: string | null) => void;
-  /**
-   * Slotted in after today's section, so today's events stay above the fold
-   * and the interlude reads as a break in the list rather than a banner.
-   */
-  interlude?: ReactNode;
 };
 
 /**
@@ -31,13 +25,12 @@ export function Agenda({
   flashKey,
   onOpen,
   onHover,
-  interlude,
 }: AgendaProps) {
   const isPhone = useMediaQuery('(max-width: 767px)');
 
   return (
     <div>
-      {days.map((day, i) => (
+      {days.map((day) => (
         <div key={day.dayKey}>
           <DaySection
             day={day}
@@ -49,10 +42,6 @@ export function Agenda({
             onHover={onHover}
             isPhone={isPhone}
           />
-          {/* After today, or after the first day when today has nothing on. */}
-          {interlude && (day.dayKey === todayKey || (i === 0 && day.dayKey > todayKey))
-            ? interlude
-            : null}
         </div>
       ))}
     </div>
