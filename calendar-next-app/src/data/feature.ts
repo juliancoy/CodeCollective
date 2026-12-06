@@ -6,12 +6,11 @@ const FEATURED_EVENT_URLS = new Set([
   'https://www.meetup.com/baltimore-tech/events/317446858',
   'https://www.eventbrite.com/e/merry-murmuration-a-holiday-happy-hour-confluence-of-eco-optimists-tickets-2004957936159',
   'https://luma.com/2frsh7lc',
+  'https://lu.ma/yfd1ajxu',
+  'https://luma.com/yfd1ajxu',
 ]);
 
-const FEATURED_EVENT_SOURCES = new Set([
-  'https://luma.com/bmore-on-rails',
-  'https://lu.ma/Bmore_Climate',
-]);
+const FEATURED_EVENT_SOURCES = new Set(['https://luma.com/bmore-on-rails']);
 
 const FEATURED_EVENT_TITLE_PATTERNS = [
   /\bai hikes?\b/i,

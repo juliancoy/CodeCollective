@@ -268,7 +268,17 @@ describe('status and provenance', () => {
     ).toBe(true);
     expect(normalizeEvent(raw({ name: 'AI Walks Hackathon' }), opts)!.featured).toBe(true);
     expect(normalizeEvent(raw({ source: 'https://luma.com/bmore-on-rails' }), opts)!.featured).toBe(true);
-    expect(normalizeEvent(raw({ source: 'https://lu.ma/Bmore_Climate' }), opts)!.featured).toBe(true);
+    expect(normalizeEvent(raw({ url: 'https://lu.ma/yfd1ajxu' }), opts)!.featured).toBe(true);
+    expect(
+      normalizeEvent(
+        raw({
+          name: 'Baltimore Climate Tech Meetup - January 2027',
+          url: 'https://luma.com/1az7utfe',
+          source: 'https://lu.ma/Bmore_Climate',
+        }),
+        opts,
+      )!.featured,
+    ).toBe(false);
     expect(
       normalizeEvent(
         raw({

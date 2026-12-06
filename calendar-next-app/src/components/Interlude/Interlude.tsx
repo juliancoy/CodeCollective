@@ -81,7 +81,8 @@ function Card({
           e.preventDefault();
           onOpen(event.key);
         }}
-        className="interlude-card focus-inset block rounded-[var(--r-image)]"
+        className="interlude-card focus-inset block rounded-[var(--r-image)] p-3"
+        style={{ background: 'var(--gold)', color: 'var(--gold-ink)' }}
       >
         <span className="interlude-frame block overflow-hidden rounded-[var(--r-image)]">
           {event.image && !failed ? (
@@ -98,14 +99,20 @@ function Card({
             <Poster event={event} tz={tz} />
           )}
         </span>
-        <span className="t-caption tnum mt-2 block" style={{ color: 'var(--ink-2)' }}>
+        <span
+          className="t-caption mt-2 inline-flex rounded-[var(--r-pill)] px-2 py-0.5"
+          style={{ background: 'var(--gold-ink)', color: 'var(--gold)' }}
+        >
+          Featured
+        </span>
+        <span className="t-caption tnum mt-2 block" style={{ color: 'var(--gold-ink)' }}>
           {formatShortDay(event.dayKey, tz)}
           {event.allDay ? '' : `, ${formatTime(event.start, tz)}`}
         </span>
-        <span className="t-row-title clamp-2 mt-0.5 block" style={{ color: 'var(--ink)' }}>
+        <span className="t-row-title clamp-2 mt-0.5 block" style={{ color: 'var(--gold-ink)' }}>
           {event.title}
         </span>
-        <span className="t-row-meta mt-0.5 block truncate" style={{ color: 'var(--ink-2)' }}>
+        <span className="t-row-meta mt-0.5 block truncate" style={{ color: 'var(--gold-ink)' }}>
           {place}
         </span>
       </a>

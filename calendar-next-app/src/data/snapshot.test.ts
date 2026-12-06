@@ -132,8 +132,8 @@ describe('the committed Baltimore snapshot', () => {
   it('finds the Christmas Week selection present in the committed snapshot', () => {
     expect(events.filter((e) => e.featured).map((e) => e.title)).toEqual([
       "B'more on Rails Fall Hangout",
-      'The ball is in your court',
       'Baltimore Tech Holiday Happy Hour 2026',
+      "B'more Tech Hackathon",
     ]);
   });
 
