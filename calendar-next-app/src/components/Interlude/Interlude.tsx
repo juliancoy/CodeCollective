@@ -1,6 +1,6 @@
 import { Download } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { FEATURE_TITLE } from '../../data/feature';
+import { FEATURE_TITLE, featuredEventRank } from '../../data/feature';
 import { downloadFeaturedJpeg } from '../../data/featuredJpeg';
 import { formatShortDay, formatTime, tideLabels } from '../../data/time';
 import type { CalEvent } from '../../data/types';
@@ -127,7 +127,17 @@ export function Interlude({
   tz,
   onOpen,
 }: InterludeProps) {
-  const featured = useMemo(() => events.filter((e) => e.featured).slice(0, 8), [events]);
+  const featured = useMemo(
+    () =>
+      events
+        .filter((event) => event.featured)
+        .sort(
+          (a, b) =>
+            featuredEventRank(a.url) - featuredEventRank(b.url) ||
+            a.start.getTime() - b.start.getTime(),
+        ),
+    [events],
+  );
   const [downloading, setDownloading] = useState(false);
 
   if (featured.length === 0) return null;

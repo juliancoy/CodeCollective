@@ -75,7 +75,7 @@ function downloadBlob(blob: Blob) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'baltimore-christmas-week-code-collective.jpg';
+  link.download = 'baltimore-holiday-week-code-collective.jpg';
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1_000);
 }

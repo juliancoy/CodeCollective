@@ -1,6 +1,14 @@
-export const FEATURE_TITLE = 'Baltimore Christmas Week';
+export const FEATURE_TITLE = 'Baltimore Holiday Week';
+
+export const MENORAH_LIGHTING_URL =
+  'https://baltimore.org/event/hanukkah-in-the-harbor-mayors-annual-inner-harbor-menorah-lighting-celebration';
 
 const FEATURED_EVENT_URLS = new Set([
+  MENORAH_LIGHTING_URL,
+  'https://baltimore.org/event/german-american-weekend-at-christmas-village-in-baltimore',
+  'https://redemmas.org/events/queer-holiday-swap-w-b-more-dyke-drag',
+  'https://www.meetup.com/profs-and-pints-baltimore/events/317402406',
+  'https://baltimore.org/event/hearth-and-home',
   'https://luma.com/enr1cx2r',
   'https://www.eventbrite.com/e/baltimore-tech-holiday-happy-hour-2026-tickets-2004030637584',
   'https://www.meetup.com/baltimore-tech/events/317446858',
@@ -28,4 +36,8 @@ export function isFeaturedEvent(url: string, title: string, source: string): boo
     FEATURED_EVENT_SOURCES.has(canonicalUrl(source)) ||
     FEATURED_EVENT_TITLE_PATTERNS.some((pattern) => pattern.test(title))
   );
+}
+
+export function featuredEventRank(url: string): number {
+  return canonicalUrl(url) === MENORAH_LIGHTING_URL ? 0 : 1;
 }

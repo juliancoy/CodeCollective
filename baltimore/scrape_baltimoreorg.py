@@ -237,9 +237,25 @@ def _parse_event_detail(event_url: str, session: requests.Session, scrape_time: 
     has_explicit_end_time = _string_has_explicit_time(end_value)
 
     if extracted_start_dt and not has_explicit_start_time:
-        start_iso = extracted_start_dt.isoformat()
+        structured_start = parse(start_iso).astimezone(TIMEZONE)
+        corrected_start = structured_start.replace(
+            hour=extracted_start_dt.hour,
+            minute=extracted_start_dt.minute,
+            second=0,
+            microsecond=0,
+        )
+        start_iso = corrected_start.isoformat()
     if extracted_end_dt and not has_explicit_end_time:
-        end_iso = extracted_end_dt.isoformat()
+        corrected_start = parse(start_iso).astimezone(TIMEZONE)
+        corrected_end = corrected_start.replace(
+            hour=extracted_end_dt.hour,
+            minute=extracted_end_dt.minute,
+            second=0,
+            microsecond=0,
+        )
+        if corrected_end < corrected_start:
+            corrected_end += timedelta(days=1)
+        end_iso = corrected_end.isoformat()
     elif extracted_start_dt and not has_explicit_end_time:
         end_iso = (extracted_start_dt + DEFAULT_EVENT_DURATION).isoformat()
 
