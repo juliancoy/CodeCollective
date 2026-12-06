@@ -1,5 +1,12 @@
 import { Download } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
 import { FEATURE_TITLE, featuredEventRank } from '../../data/feature';
 import { downloadFeaturedJpeg } from '../../data/featuredJpeg';
 import { formatShortDay, formatTime, tideLabels } from '../../data/time';
@@ -10,6 +17,94 @@ export type InterludeProps = {
   tz: string;
   onOpen: (key: string) => void;
 };
+
+function useEdgeHoverScroll() {
+  const autoSpeed = 0.035;
+  const railRef = useRef<HTMLUListElement>(null);
+  const frameRef = useRef<number | null>(null);
+  const speedRef = useRef(0);
+  const lastTimeRef = useRef(0);
+
+  const stop = useCallback(() => {
+    speedRef.current = 0;
+    lastTimeRef.current = 0;
+    if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
+    frameRef.current = null;
+  }, []);
+
+  const reducedMotion = useCallback(
+    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    [],
+  );
+
+  const tick = useCallback(
+    (time: number) => {
+      const rail = railRef.current;
+      if (!rail || speedRef.current === 0) {
+        stop();
+        return;
+      }
+      if (lastTimeRef.current !== 0) {
+        const elapsed = Math.min(time - lastTimeRef.current, 32);
+        rail.scrollLeft += speedRef.current * elapsed;
+        const atEnd = rail.scrollLeft >= rail.scrollWidth - rail.clientWidth - 1;
+        if (atEnd && speedRef.current === autoSpeed) rail.scrollLeft = 0;
+      }
+      lastTimeRef.current = time;
+      frameRef.current = requestAnimationFrame(tick);
+    },
+    [autoSpeed, stop],
+  );
+
+  const start = useCallback(
+    (speed: number) => {
+      if (reducedMotion()) {
+        stop();
+        return;
+      }
+      speedRef.current = speed;
+      if (frameRef.current === null) frameRef.current = requestAnimationFrame(tick);
+    },
+    [reducedMotion, stop, tick],
+  );
+
+  const resumeAuto = useCallback(() => start(autoSpeed), [autoSpeed, start]);
+
+  const onPointerMove = useCallback(
+    (event: ReactPointerEvent<HTMLUListElement>) => {
+      if (event.pointerType === 'touch') return;
+      const bounds = event.currentTarget.getBoundingClientRect();
+      const position = (event.clientX - bounds.left) / bounds.width;
+      const edge = 0.24;
+      let speed = autoSpeed;
+      if (position < edge) speed = -0.8 * (1 - position / edge);
+      if (position > 1 - edge) speed = 0.8 * ((position - (1 - edge)) / edge);
+      start(speed);
+    },
+    [autoSpeed, start],
+  );
+
+  const onPointerDown = useCallback(
+    (event: ReactPointerEvent<HTMLUListElement>) => {
+      if (event.pointerType === 'touch') stop();
+    },
+    [stop],
+  );
+
+  const onPointerUp = useCallback(
+    (event: ReactPointerEvent<HTMLUListElement>) => {
+      if (event.pointerType === 'touch') resumeAuto();
+    },
+    [resumeAuto],
+  );
+
+  useEffect(() => {
+    resumeAuto();
+    return stop;
+  }, [resumeAuto, stop]);
+
+  return { railRef, onPointerMove, onPointerDown, onPointerUp, resumeAuto };
+}
 
 /**
  * The poster fallback. Typographic, varies by sector, and never a generic
@@ -139,6 +234,8 @@ export function Interlude({
     [events],
   );
   const [downloading, setDownloading] = useState(false);
+  const { railRef, onPointerMove, onPointerDown, onPointerUp, resumeAuto } =
+    useEdgeHoverScroll();
 
   if (featured.length === 0) return null;
 
@@ -151,8 +248,12 @@ export function Interlude({
       </div>
 
       <ul
+        ref={railRef}
+        onPointerMove={onPointerMove}
+        onPointerLeave={resumeAuto}
+        onPointerDown={onPointerDown}
+        onPointerUp={onPointerUp}
         className="no-scrollbar m-0 mt-3 flex list-none gap-4 overflow-x-auto px-3 pb-1"
-        style={{ scrollSnapType: 'x proximity' }}
       >
         {featured.map((e) => (
           <Card key={e.key} event={e} tz={tz} onOpen={onOpen} />
