@@ -50,20 +50,6 @@ export function MetaSkeleton() {
   );
 }
 
-export function TideSkeleton() {
-  return (
-    <div aria-hidden className="flex gap-1 px-4 py-2">
-      {Array.from({ length: 14 }, (_, i) => (
-        <div key={i} className="flex w-11 flex-col items-center gap-1">
-          <div className="skeleton h-3 w-6 rounded" />
-          <div className="skeleton h-5 w-5 rounded" />
-          <div className="h-8 w-full self-end" style={{ borderTop: '2px solid var(--line)' }} />
-        </div>
-      ))}
-    </div>
-  );
-}
-
 /* ---------------- error ---------------- */
 
 export function ErrorState({ city, onRetry }: { city: string; onRetry: () => void }) {

@@ -1,7 +1,6 @@
 import {
   buildPredicates,
   isPristine,
-  countByDay,
   countBySector,
   countMappable,
   resolveDateRange,
@@ -29,8 +28,6 @@ export type Derived = {
   filtered: CalEvent[];
   /** Day sections for the agenda. */
   days: DaySectionModel[];
-  /** Per-day counts for the tide line: every filter except the date range. */
-  tideCounts: Map<string, number>;
   /** Per-sector counts for the filters sheet: every filter except sectors. */
   sectorCounts: Map<SectorId, number>;
   /** Events the map can place, and how many it cannot. */
@@ -57,10 +54,10 @@ export type PipelineContext = PredicateContext & {
 /**
  * One pass over the events for a given filter state.
  *
- * Stages are kept separate so the tide line and the sector counts can each be
- * built from everything *except* the dimension they are offering to change.
- * Without that, a chosen sector would zero out every other sector's count and
- * the filters sheet would look broken.
+ * Stages are kept separate so sector counts are built from everything except
+ * the dimension they are offering to change. Without that, a chosen sector
+ * would zero out every other sector's count and the filters sheet would look
+ * broken.
  */
 export function derive(
   events: readonly CalEvent[],
@@ -70,8 +67,6 @@ export function derive(
   const p = buildPredicates(state, ctx);
   const searchOf = (e: CalEvent) => ctx.searchKeys === null || ctx.searchKeys.has(e.key);
 
-  // Everything except the date range, for the tide line.
-  const exceptDate: CalEvent[] = [];
   // Everything except sectors, for the sector counts.
   const exceptSector: CalEvent[] = [];
   const filtered: CalEvent[] = [];
@@ -83,12 +78,10 @@ export function derive(
     const dist = p.distance(e);
     const q = searchOf(e);
 
-    if (t && s && dist && q) exceptDate.push(e);
     if (d && t && dist && q) exceptSector.push(e);
     if (d && t && s && dist && q) filtered.push(e);
   }
 
-  const tideCounts = countByDay(exceptDate);
   const sectorCounts = countBySector(exceptSector);
 
   const days: DaySectionModel[] = [];
@@ -125,7 +118,6 @@ export function derive(
   return {
     filtered,
     days,
-    tideCounts,
     sectorCounts,
     mappable,
     unmappedCount: filtered.length - mappable.length,

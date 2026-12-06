@@ -19,10 +19,8 @@ import {
   AgendaSkeleton,
   EmptyState,
   ErrorState,
-  TideSkeleton,
 } from '../components/States/States';
 import { StatusChip, dataStatus } from '../components/States/StatusChip';
-import { TideLine } from '../components/TideLine/TideLine';
 import { getCity } from '../data/cities';
 import { invalidateEvents } from '../data/fetchEvents';
 import { buildPredicates, type FilterState } from '../data/filters';
@@ -95,12 +93,11 @@ function Calendar() {
 
   const [hoveredKey, setHoveredKey] = useState<string | null>(null);
   const [flashKey, setFlashKey] = useState<string | null>(null);
-  const [activeDay, setActiveDay] = useState<string | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [subscribeOpen, setSubscribeOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
-  const chromeRef = useChromeHeight<HTMLDivElement>();
+  useChromeHeight();
   const dark = useDarkTheme();
   const isPhone = useMediaQuery('(max-width: 767px)');
   const isWide = useMediaQuery('(min-width: 1280px)');
@@ -118,7 +115,6 @@ function Calendar() {
 
   const onOpen = useCallback((key: string) => actions.openEvent(key), [actions]);
   const onHover = useCallback((key: string | null) => setHoveredKey(key), []);
-  const onVisibleDayChange = useCallback((dayKey: string) => setActiveDay(dayKey), []);
 
   /** Scroll the agenda to a day, clearing a date filter that would hide it. */
   const scrollToDay = useCallback(
@@ -128,7 +124,6 @@ function Calendar() {
         actions.applyFilters({ datePreset: 'any', from: null, to: null });
       }
       if (url.view === 'month') actions.setView('agenda');
-      setActiveDay(dayKey);
       requestAnimationFrame(() => {
         const el = document.querySelector<HTMLElement>(`[data-day="${dayKey}"]`);
         if (!el) return;
@@ -282,7 +277,6 @@ function Calendar() {
         flashKey={flashKey}
         onOpen={onOpen}
         onHover={onHover}
-        onVisibleDayChange={onVisibleDayChange}
         interlude={
           <Suspense fallback={null}>
             <Interlude
@@ -367,28 +361,6 @@ function Calendar() {
         ) : (
           <div className="flex gap-8">
             <div className="min-w-0 flex-1">
-            {/* The tide line is the list column's own header, beside the list
-                it controls rather than spanning the whole page. */}
-            {url.view === 'agenda' && total > 0 && (
-              <div
-                ref={chromeRef}
-                className="sticky z-20"
-                style={{
-                  top: 'calc(var(--band-h) + var(--control-h))',
-                  background: 'var(--bg)',
-                }}
-              >
-                <TideLine
-                  todayKey={cal.todayKey}
-                  tz={cal.tz}
-                  counts={derived.tideCounts}
-                  activeDay={activeDay}
-                  onPick={scrollToDay}
-                  sectorColor={activeSectorColor}
-                  ready
-                />
-              </div>
-            )}
             {listColumn}
           </div>
 
@@ -481,7 +453,6 @@ function LoadingShell({ cityLabel }: { cityLabel: string }) {
   return (
     <>
       <h1 className="sr-only">{cityLabel} events</h1>
-      <TideSkeleton />
       <AgendaSkeleton />
     </>
   );

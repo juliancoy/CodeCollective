@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { isDarkNow } from './theme';
 
 export function useMediaQuery(query: string): boolean {
@@ -16,33 +16,27 @@ export function useMediaQuery(query: string): boolean {
 }
 
 /**
- * Publishes the measured tide-line height, and the total sticky chrome, so day
- * gutters stick directly beneath it and `scroll-padding-top` keeps focused
- * elements clear. Measured rather than guessed: the chrome changes height
- * between breakpoints and when the mobile menu opens.
+ * Publishes the measured sticky chrome height so day gutters and focused
+ * elements stay clear of the brand and control bars.
  */
-export function useChromeHeight<T extends HTMLElement>() {
-  const [el, setElement] = useState<T | null>(null);
-  const ref = useCallback((node: T | null) => setElement(node), []);
+export function useChromeHeight() {
   useLayoutEffect(() => {
     const root = document.documentElement;
     const band = document.querySelector<HTMLElement>('[data-calendar-band]');
     const controls = document.querySelector<HTMLElement>('[data-calendar-controls]');
     const publish = () => {
-      const tide = Math.ceil(el?.getBoundingClientRect().height ?? 0);
       const bandHeight = Math.ceil(band?.getBoundingClientRect().height ?? 64);
       const control = Math.ceil(controls?.getBoundingClientRect().height ?? 64);
       root.style.setProperty('--band-h', `${bandHeight}px`);
       root.style.setProperty('--control-h', `${control}px`);
-      root.style.setProperty('--tide-h', `${tide}px`);
-      root.style.setProperty('--chrome-h', `${bandHeight + control + tide}px`);
+      root.style.setProperty('--tide-h', '0px');
+      root.style.setProperty('--chrome-h', `${bandHeight + control}px`);
     };
     publish();
     const ro = new ResizeObserver(publish);
-    for (const node of [el, band, controls]) if (node) ro.observe(node);
+    for (const node of [band, controls]) if (node) ro.observe(node);
     return () => ro.disconnect();
-  }, [el]);
-  return ref;
+  }, []);
 }
 
 export function useDarkTheme(): boolean {
