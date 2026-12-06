@@ -24,6 +24,13 @@ DEFAULT_LOCATION = {
     "state": "MD",
     "country": "US",
 }
+# Red Emma's own photograph of its Greenmount Avenue venue. Event artwork takes
+# precedence; this is only used when neither the listing nor detail page has it.
+VENUE_IMAGE_URL = (
+    "https://images.prismic.io/redemmas/"
+    "5072d963-8373-41ef-8fef-7ceabbacda2e_Aw0CeZW2RFmjtN8t1Bf6HQ.jpeg"
+    "?auto=compress,format"
+)
 DATE_PATTERN = re.compile(
     r"(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),\s+[A-Za-z]+\s+\d{1,2}(st|nd|rd|th)?\s+\d{4}",
     re.IGNORECASE,
@@ -99,6 +106,36 @@ def _extract_image_url(container: Tag) -> str:
     return ""
 
 
+def _extract_detail_image_url(html: str, title: str) -> str:
+    soup = BeautifulSoup(html, "html.parser")
+    normalized_title = _clean_text(title).casefold()
+
+    for image in soup.select("img"):
+        if _clean_text(image.get("alt") or "").casefold() != normalized_title:
+            continue
+        image_url = (image.get("data-src") or image.get("src") or "").strip()
+        if image_url and not image_url.lower().startswith("data:"):
+            return urljoin(BASE_URL, image_url)
+
+    return ""
+
+
+def _add_missing_images(events: List[Dict]) -> None:
+    for event in events:
+        if event.get("imageUrl"):
+            continue
+
+        try:
+            response = requests.get(event["url"], headers=HEADERS, timeout=REQUEST_TIMEOUT)
+            response.raise_for_status()
+            event["imageUrl"] = _extract_detail_image_url(response.text, event["name"])
+        except requests.RequestException:
+            event["imageUrl"] = ""
+
+        if not event["imageUrl"]:
+            event["imageUrl"] = VENUE_IMAGE_URL
+
+
 def parse_events_html(html: str, source_url: str = SOURCE_URL) -> List[Dict]:
     soup = BeautifulSoup(html, "html.parser")
     scraped_at = datetime.now(TIMEZONE).isoformat()
@@ -170,7 +207,9 @@ def parse_events_html(html: str, source_url: str = SOURCE_URL) -> List[Dict]:
 def scrape_events(url: str = SOURCE_URL) -> List[Dict]:
     response = requests.get(url, headers=HEADERS, timeout=REQUEST_TIMEOUT)
     response.raise_for_status()
-    return parse_events_html(response.text, source_url=url)
+    events = parse_events_html(response.text, source_url=url)
+    _add_missing_images(events)
+    return events
 
 
 if __name__ == "__main__":
