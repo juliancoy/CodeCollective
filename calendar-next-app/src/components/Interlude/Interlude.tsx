@@ -1,5 +1,7 @@
+import { Download } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { FEATURE_TITLE } from '../../data/feature';
+import { downloadFeaturedJpeg } from '../../data/featuredJpeg';
 import { formatShortDay, formatTime, tideLabels } from '../../data/time';
 import type { CalEvent } from '../../data/types';
 
@@ -126,6 +128,7 @@ export function Interlude({
   onOpen,
 }: InterludeProps) {
   const featured = useMemo(() => events.filter((e) => e.featured).slice(0, 8), [events]);
+  const [downloading, setDownloading] = useState(false);
 
   if (featured.length === 0) return null;
 
@@ -144,6 +147,37 @@ export function Interlude({
         {featured.map((e) => (
           <Card key={e.key} event={e} tz={tz} onOpen={onOpen} />
         ))}
+        <li className="w-[232px] shrink-0" style={{ scrollSnapAlign: 'start' }}>
+          <button
+            type="button"
+            disabled={downloading}
+            onClick={async () => {
+              setDownloading(true);
+              try {
+                await downloadFeaturedJpeg(featured, tz);
+              } catch {
+                window.alert('The featured-events JPEG could not be created. Please try again.');
+              } finally {
+                setDownloading(false);
+              }
+            }}
+            className="focus-inset flex h-full min-h-[310px] w-full flex-col items-center justify-center rounded-[var(--r-image)] p-6 text-center"
+            style={{ background: 'var(--brand)', color: 'var(--brand-ink)' }}
+          >
+            <span
+              className="flex size-14 items-center justify-center rounded-full"
+              style={{ background: 'var(--gold)', color: 'var(--gold-ink)' }}
+            >
+              <Download size={26} strokeWidth={1.75} aria-hidden />
+            </span>
+            <span className="t-row-title mt-5 block">
+              {downloading ? 'Creating JPEG…' : 'Download featured events'}
+            </span>
+            <span className="t-row-meta mt-2 block" style={{ color: 'var(--brand-soft)' }}>
+              A tall, shareable image from Code Collective
+            </span>
+          </button>
+        </li>
       </ul>
     </section>
   );
