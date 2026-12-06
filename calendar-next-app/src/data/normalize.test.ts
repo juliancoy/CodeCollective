@@ -394,6 +394,32 @@ describe('normalizeEvents', () => {
     const rows = [null, undefined, 42, raw()] as unknown as RawEvent[];
     expect(normalizeEvents(rows, opts)).toHaveLength(1);
   });
+
+  it('deduplicates cross-source announcements for the same occurrence', () => {
+    const eventbrite = raw({
+      name: 'Baltimore Tech Holiday Happy Hour 2026',
+      startDate: '2026-12-09T22:00:00Z',
+      url: 'https://www.eventbrite.com/e/baltimore-tech-holiday-happy-hour-2026-tickets-2004030637584',
+      source: 'https://www.eventbrite.com/e/baltimore-tech-holiday-happy-hour-2026-tickets-2004030637584',
+      description: 'Celebrating Baltimore tech.',
+    });
+    const meetup = raw({
+      name: '[Save the Date] Baltimore Tech Holiday Happy Hour 2026',
+      startDate: '2026-12-09T22:00:00Z',
+      url: 'https://www.meetup.com/baltimore-tech/events/317446858/',
+      source: 'https://www.meetup.com/baltimore-tech/events/',
+      description: 'A much fuller event description with ticket and community details.',
+    });
+
+    const out = normalizeEvents([eventbrite, meetup], {
+      ...opts,
+      now: new Date('2026-12-01T12:00:00Z'),
+    });
+
+    expect(out).toHaveLength(1);
+    expect(out[0]?.url).toBe('https://www.meetup.com/baltimore-tech/events/317446858/');
+    expect(out[0]?.featured).toBe(true);
+  });
 });
 
 describe('percent escapes in scraped titles', () => {

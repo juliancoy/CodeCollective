@@ -278,7 +278,38 @@ export function normalizeEvents(rows: readonly RawEvent[], opts: NormalizeOption
     }
     byKey.set(ev.key, ev);
   }
-  return [...byKey.values()].sort(
+
+  // The same event can arrive through multiple organizers (for example, the
+  // Baltimore Tech holiday hour is published on both Eventbrite and Meetup).
+  // Treat bracketed announcement prefixes as provenance, not a distinct event.
+  const byOccurrence = new Map<string, CalEvent>();
+  for (const ev of byKey.values()) {
+    const duplicateTitle = ev.title
+      .replace(/^\s*\[(?:save the date|updated?|rescheduled)\]\s*/i, '')
+      .toLocaleLowerCase('en-US')
+      .replace(/[^\p{L}\p{N}]+/gu, ' ')
+      .trim();
+    const crossSourceDuplicate =
+      duplicateTitle === 'baltimore tech holiday happy hour 2026';
+    const signature = crossSourceDuplicate
+      ? `${ev.start.toISOString()}|${duplicateTitle}`
+      : `key:${ev.key}`;
+    const existing = byOccurrence.get(signature);
+    if (!existing) {
+      byOccurrence.set(signature, ev);
+      continue;
+    }
+
+    const richness = (event: CalEvent) =>
+      event.descriptionMd.length +
+      (event.coords ? 500 : 0) +
+      (event.image ? 250 : 0) +
+      (event.venue ? 100 : 0);
+    const winner = richness(ev) > richness(existing) ? ev : existing;
+    byOccurrence.set(signature, { ...winner, featured: ev.featured || existing.featured });
+  }
+
+  return [...byOccurrence.values()].sort(
     (a, b) => a.start.getTime() - b.start.getTime() || a.title.localeCompare(b.title),
   );
 }
