@@ -3,10 +3,10 @@ import { formatShortDay, formatTime } from './time';
 import type { CalEvent } from './types';
 
 const WIDTH = 1080;
-const HEADER_HEIGHT = 360;
-const ROW_HEIGHT = 330;
-const FOOTER_HEIGHT = 190;
-const PAD = 64;
+const HEADER_HEIGHT = 300;
+const ROW_HEIGHT = 290;
+const FOOTER_HEIGHT = 240;
+const PAD = 54;
 const GOLD = '#f2b233';
 const NAVY = '#002a61';
 const CREAM = '#fff9ec';
@@ -36,7 +36,37 @@ function cover(
   const sh = height / scale;
   const sx = (sourceWidth - sw) / 2;
   const sy = (sourceHeight - sh) / 2;
+  context.save();
+  context.beginPath();
+  context.roundRect(x, y, width, height, 16);
+  context.clip();
   context.drawImage(image, sx, sy, sw, sh, x, y, width, height);
+  context.restore();
+}
+
+function snowflake(context: CanvasRenderingContext2D, x: number, y: number, radius: number) {
+  context.save();
+  context.translate(x, y);
+  context.strokeStyle = '#ffffff';
+  context.globalAlpha = 0.72;
+  context.lineWidth = 3;
+  context.lineCap = 'round';
+  for (let turn = 0; turn < 3; turn += 1) {
+    context.rotate(Math.PI / 3);
+    context.beginPath();
+    context.moveTo(-radius, 0);
+    context.lineTo(radius, 0);
+    context.moveTo(radius * 0.58, 0);
+    context.lineTo(radius * 0.78, -radius * 0.2);
+    context.moveTo(radius * 0.58, 0);
+    context.lineTo(radius * 0.78, radius * 0.2);
+    context.moveTo(-radius * 0.58, 0);
+    context.lineTo(-radius * 0.78, -radius * 0.2);
+    context.moveTo(-radius * 0.58, 0);
+    context.lineTo(-radius * 0.78, radius * 0.2);
+    context.stroke();
+  }
+  context.restore();
 }
 
 function linesFor(context: CanvasRenderingContext2D, text: string, width: number): string[] {
@@ -93,20 +123,24 @@ export async function downloadFeaturedJpeg(events: readonly CalEvent[], tz: stri
   context.fillStyle = NAVY;
   context.fillRect(0, 0, WIDTH, HEADER_HEIGHT);
 
+  let banner: HTMLImageElement | null = null;
   try {
-    const banner = await loadImage('/images/namebanner_wide.png');
-    const bannerWidth = WIDTH - PAD * 2;
+    banner = await loadImage('/images/namebanner_wide.png');
+    const bannerWidth = 570;
     const bannerHeight = bannerWidth * (banner.naturalHeight / banner.naturalWidth);
-    context.drawImage(banner, PAD, 42, bannerWidth, bannerHeight);
+    context.drawImage(banner, PAD, 34, bannerWidth, bannerHeight);
   } catch {
     context.fillStyle = '#ffffff';
-    context.font = '700 62px Instrument Sans, Arial, sans-serif';
-    context.fillText('CODE COLLECTIVE', PAD, 130);
+    context.font = '700 54px Instrument Sans, Arial, sans-serif';
+    context.fillText('CODE COLLECTIVE', PAD, 110);
   }
 
+  snowflake(context, 824, 78, 34);
+  snowflake(context, 962, 166, 23);
+  snowflake(context, 738, 194, 15);
   context.fillStyle = GOLD;
-  context.font = '700 56px Instrument Sans, Arial, sans-serif';
-  context.fillText(FEATURE_TITLE, PAD, HEADER_HEIGHT - 58);
+  context.font = '700 48px Instrument Sans, Arial, sans-serif';
+  context.fillText(FEATURE_TITLE, PAD, HEADER_HEIGHT - 38);
 
   const images = await Promise.all(
     events.map(async (event) => {
@@ -120,60 +154,71 @@ export async function downloadFeaturedJpeg(events: readonly CalEvent[], tz: stri
   );
 
   events.forEach((event, index) => {
-    const top = HEADER_HEIGHT + index * ROW_HEIGHT + 20;
+    const top = HEADER_HEIGHT + index * ROW_HEIGHT + 18;
     const imageX = PAD;
-    const imageY = top + 24;
-    const imageWidth = 300;
-    const imageHeight = 250;
+    const imageY = top + 22;
+    const imageWidth = 276;
+    const imageHeight = 214;
 
+    context.fillStyle = '#ffffff';
+    context.beginPath();
+    context.roundRect(PAD - 18, top, WIDTH - PAD * 2 + 36, ROW_HEIGHT - 26, 20);
+    context.fill();
     context.fillStyle = GOLD;
-    context.fillRect(PAD - 20, top, WIDTH - PAD * 2 + 40, ROW_HEIGHT - 20);
+    context.beginPath();
+    context.roundRect(PAD - 18, top, 9, ROW_HEIGHT - 26, [20, 0, 0, 20]);
+    context.fill();
 
     const image = images[index];
     if (image) {
       cover(context, image, image.naturalWidth, image.naturalHeight, imageX, imageY, imageWidth, imageHeight);
     } else {
       context.fillStyle = NAVY;
-      context.fillRect(imageX, imageY, imageWidth, imageHeight);
+      context.beginPath();
+      context.roundRect(imageX, imageY, imageWidth, imageHeight, 16);
+      context.fill();
       context.fillStyle = GOLD;
       context.font = '700 82px Instrument Sans, Arial, sans-serif';
       context.textAlign = 'center';
-      context.fillText(event.initials, imageX + imageWidth / 2, imageY + 150);
+      context.fillText(event.initials, imageX + imageWidth / 2, imageY + 132);
       context.textAlign = 'left';
     }
 
-    const textX = imageX + imageWidth + 36;
+    const textX = imageX + imageWidth + 34;
     const textWidth = WIDTH - PAD - textX;
     context.fillStyle = NAVY;
-    context.font = '700 23px Instrument Sans, Arial, sans-serif';
-    context.fillText('FEATURED', textX, imageY + 22);
     context.font = '600 25px Instrument Sans, Arial, sans-serif';
     const when = `${formatShortDay(event.dayKey, tz)}${event.allDay ? '' : ` · ${formatTime(event.start, tz)}`}`;
-    context.fillText(when, textX, imageY + 60);
-    context.font = '700 36px Instrument Sans, Arial, sans-serif';
-    textBlock(context, event.title, textX, imageY + 108, textWidth, 42, 2);
-    context.font = '400 23px Instrument Sans, Arial, sans-serif';
+    context.fillText(when, textX, imageY + 28);
+    context.font = '700 34px Instrument Sans, Arial, sans-serif';
+    textBlock(context, event.title, textX, imageY + 74, textWidth, 39, 2);
+    context.font = '400 22px Instrument Sans, Arial, sans-serif';
     textBlock(
       context,
       event.excerpt || `${event.orgName} presents this Baltimore community event.`,
       textX,
-      imageY + 202,
+      imageY + 168,
       textWidth,
-      29,
-      3,
+      28,
+      2,
     );
   });
 
   const footerTop = HEADER_HEIGHT + events.length * ROW_HEIGHT;
   context.fillStyle = NAVY;
   context.fillRect(0, footerTop, WIDTH, FOOTER_HEIGHT);
+  if (banner) {
+    const bannerWidth = 360;
+    const bannerHeight = bannerWidth * (banner.naturalHeight / banner.naturalWidth);
+    context.drawImage(banner, (WIDTH - bannerWidth) / 2, footerTop + 20, bannerWidth, bannerHeight);
+  }
   context.fillStyle = '#ffffff';
-  context.font = '600 34px Instrument Sans, Arial, sans-serif';
+  context.font = '600 30px Instrument Sans, Arial, sans-serif';
   context.textAlign = 'center';
-  context.fillText('Brought to you by Code Collective', WIDTH / 2, footerTop + 82);
+  context.fillText('Brought to you by Code Collective', WIDTH / 2, footerTop + 158);
   context.fillStyle = GOLD;
-  context.font = '500 25px Instrument Sans, Arial, sans-serif';
-  context.fillText('codecollective.us', WIDTH / 2, footerTop + 130);
+  context.font = '500 23px Instrument Sans, Arial, sans-serif';
+  context.fillText('codecollective.us', WIDTH / 2, footerTop + 202);
   context.textAlign = 'left';
 
   const blob = await new Promise<Blob>((resolve, reject) => {

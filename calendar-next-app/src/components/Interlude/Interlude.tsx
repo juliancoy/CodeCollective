@@ -196,12 +196,6 @@ function Card({
             <Poster event={event} tz={tz} />
           )}
         </span>
-        <span
-          className="t-caption mt-2 inline-flex rounded-[var(--r-pill)] px-2 py-0.5"
-          style={{ background: 'var(--gold-ink)', color: 'var(--gold)' }}
-        >
-          Featured
-        </span>
         <span className="t-caption tnum mt-2 block" style={{ color: 'var(--gold-ink)' }}>
           {formatShortDay(event.dayKey, tz)}
           {event.allDay ? '' : `, ${formatTime(event.start, tz)}`}
