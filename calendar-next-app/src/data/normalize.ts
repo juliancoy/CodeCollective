@@ -1,4 +1,5 @@
 import { cleanOrganizer, cleanTitle, initialsFor, looksOnline } from './display';
+import { isFeaturedEvent } from './feature';
 import { sectorsForTags, inMapOrder } from './sectors';
 import { FEED_ZONE, dayKeyOf, hourInZone, minutesInZone, parseInstant } from './time';
 import type { CalEvent, RawEvent, RawLocation, SectorId } from './types';
@@ -180,8 +181,6 @@ function normalizeLocation(loc: RawEvent['location']): {
   };
 }
 
-const FEATURED_SOURCE = /^https?:\/\/(?:www\.)?(?:luma\.com|lu\.ma)\/codecollective\/?$/i;
-
 export type NormalizeOptions = {
   /** The zone the calendar is rendered in. */
   tz: string;
@@ -221,11 +220,12 @@ export function normalizeEvent(raw: RawEvent, opts: NormalizeOptions): CalEvent 
   // user handle where an organizer's name belongs.
   const rawOrg = cleanText(raw.org_name || raw.orgName) || 'Unknown organizer';
   const orgName = cleanOrganizer(rawOrg);
+  const eventTitle = cleanTitle(cleanText(raw.name)) || 'Untitled event';
   const online = looksOnline(loc.venue, loc.address, loc.locality);
 
   return {
     key: eventKey(raw),
-    title: cleanTitle(cleanText(raw.name)) || 'Untitled event',
+    title: eventTitle,
     descriptionMd,
     excerpt: toExcerpt(descriptionMd),
     start,
@@ -250,7 +250,7 @@ export function normalizeEvent(raw: RawEvent, opts: NormalizeOptions): CalEvent 
     primarySector: sectors[0] ?? 'other',
     tags,
     sourceGroup: cleanText(raw.source_group) || cleanText(raw.source) || 'Unknown source',
-    featured: FEATURED_SOURCE.test(cleanText(raw.source)),
+    featured: isFeaturedEvent(cleanText(raw.url), eventTitle),
     // The scrape stamp describes the pipeline, so it is always read in the
     // scrapers' own zone, never the city's or the viewer's.
     scrapedAt: validDate(raw.scrapeTime, FEED_ZONE),

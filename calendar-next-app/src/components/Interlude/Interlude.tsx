@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { FEATURE_TITLE } from '../../data/feature';
 import { addDaysToKey, diffDayKeys, formatShortDay, formatTime, tideLabels } from '../../data/time';
 import type { CalEvent } from '../../data/types';
 
@@ -170,8 +171,8 @@ export function Interlude({
 
   if (picks.length === 0 && featured.length === 0) return null;
 
-  const which = picks.length > 0 ? picks : featured;
-  const heading = picks.length > 0 ? 'This weekend' : 'From Code Collective';
+  const which = featured.length > 0 ? featured : picks;
+  const heading = featured.length > 0 ? FEATURE_TITLE : 'This weekend';
 
   return (
     <section className="py-5" aria-labelledby="interlude-heading">
@@ -179,7 +180,7 @@ export function Interlude({
         <h2 id="interlude-heading" className="t-section" style={{ color: 'var(--ink)' }}>
           {heading}
         </h2>
-        {picks.length > 0 && (
+        {featured.length === 0 && picks.length > 0 && (
           <button
             type="button"
             onClick={onSeeAll}

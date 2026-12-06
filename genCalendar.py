@@ -865,6 +865,31 @@ def enrich_event_tags_by_content(events):
         r"\bfeast\b",
         r"\bkamayan\b",
     ]
+    environment_patterns = [
+        r"\benvironment(?:al|ally)?\b",
+        r"\bclimate\b",
+        r"\bsustainab(?:le|ility)\b",
+        r"\bconservation\b",
+        r"\becolog(?:y|ical)\b",
+        r"\bbiodiversity\b",
+        r"\bcompost(?:ing)?\b",
+        r"\brecycl(?:e|ing)\b",
+        r"\bzero[ -]waste\b",
+        r"\bclean energy\b",
+        r"\brenewable energy\b",
+        r"\benergy efficiency\b",
+        r"\bdecarboni[sz](?:e|ation|ing)\b",
+        r"\bair quality\b",
+        r"\bclean water\b",
+        r"\bstormwater\b",
+        r"\bwatershed\b",
+        r"\bwetlands?\b",
+        r"\bchesapeake bay\b",
+        r"\bnative plants?\b",
+        r"\btree planting\b",
+        r"\bpollution\b",
+        r"\bemissions?\b",
+    ]
 
     for event in events:
         if not isinstance(event, dict):
@@ -876,6 +901,8 @@ def enrich_event_tags_by_content(events):
                 str(event.get("name") or ""),
                 str(event.get("description") or ""),
                 str((event.get("location") or {}).get("name") or ""),
+                str(event.get("source_group") or ""),
+                str(event.get("orgName") or event.get("org_name") or ""),
             ]
         ).lower()
 
@@ -883,6 +910,11 @@ def enrich_event_tags_by_content(events):
             if "Food" not in tag_set:
                 tags.append("Food")
                 tag_set.add("Food")
+
+        if any(re.search(pattern, text_blob, re.IGNORECASE) for pattern in environment_patterns):
+            if "Environment" not in tag_set:
+                tags.append("Environment")
+                tag_set.add("Environment")
 
         if tags != list(event.get("tags") or []):
             event["tags"] = tags

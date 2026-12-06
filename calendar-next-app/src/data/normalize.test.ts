@@ -253,10 +253,19 @@ describe('status and provenance', () => {
     expect(normalizeEvent(raw({ status: 'ACTIVE' }), opts)!.cancelled).toBe(false);
   });
 
-  it('flags a Code Collective source as featured', () => {
-    expect(normalizeEvent(raw({ source: 'https://lu.ma/codecollective' }), opts)!.featured).toBe(true);
-    expect(normalizeEvent(raw({ source: 'https://luma.com/codecollective' }), opts)!.featured).toBe(true);
-    expect(normalizeEvent(raw({ source: 'https://luma.com/bmore-on-rails' }), opts)!.featured).toBe(false);
+  it('flags Baltimore Christmas Week selections as featured', () => {
+    expect(
+      normalizeEvent(raw({ url: 'https://luma.com/enr1cx2r' }), opts)!.featured,
+    ).toBe(true);
+    expect(
+      normalizeEvent(
+        raw({
+          url: 'https://redemmas.org/events/heart-hearth-holiday-zine-and-art-market/',
+        }),
+        opts,
+      )!.featured,
+    ).toBe(true);
+    expect(normalizeEvent(raw({ url: 'https://luma.com/bmore-on-rails' }), opts)!.featured).toBe(false);
   });
 
   it('keeps a multi-day end key and clears a same-day one', () => {

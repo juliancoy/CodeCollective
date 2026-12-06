@@ -129,8 +129,10 @@ describe('the committed Baltimore snapshot', () => {
     }
   });
 
-  it('finds no Code Collective featured events, so the strip must handle absence', () => {
-    expect(events.filter((e) => e.featured)).toHaveLength(0);
+  it('finds the Christmas Week selection present in the committed snapshot', () => {
+    expect(events.filter((e) => e.featured).map((e) => e.title)).toEqual([
+      'Baltimore Tech Holiday Happy Hour 2026',
+    ]);
   });
 
   it('carries 3 cancellations, which stay listed', () => {

@@ -935,11 +935,6 @@ sources = [
         "tags": ["Culture", "Clothing", "Safety", "Belonging", "Purpose"],
     },
     {
-        "name": "Pratt Compassion Clothing Closet",
-        "url": "https://calendar.prattlibrary.org/event/compassion-clothing-closet",
-        "tags": ["Culture", "Clothing", "Safety", "Belonging"],
-    },
-    {
         "name": "Maryland Food Bank Baltimore Office",
         "url": "https://mdfoodbank.org/events/",
         "tags": ["Culture", "Food", "Safety", "Belonging"],
@@ -1055,8 +1050,7 @@ sources = [
     {
         "name": "Enoch Pratt Free Library Events",
         "url": "https://www.prattlibrary.org/events",
-        "tags": ["Government", "MarylandGov", "Politics", "Community", "Infrastructure", "Purpose"],
-        "excluded_org_tags": ["Environment"],
+        "tags": ["Government", "MarylandGov", "Politics", "Community", "Purpose"],
     },
     {
         "name": "Thread Baltimore Upcoming Events",
