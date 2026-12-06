@@ -119,6 +119,14 @@ PROCESS_ICS_SOURCES = [
 
 CUSTOM_SCRAPER_SOURCES = [
     {
+        "module": "baltimore.scrape_macedonia_project",
+        "function": "scrape_events",
+        "url": "https://www.newcreation-md.org/macedonia-project/",
+        "group_name": "New Creation Christian Church — Macedonia Project",
+        "orgImageUrl": "https://codecollective.us/images/macedonia-project.png",
+        "tags": ["Community", "Food Security", "Housing", "Economic Development", "Religion"],
+    },
+    {
         "module": "baltimore.scrape_wtci",
         "function": "scrape_events",
         "url": "https://wtci.org/events/",
