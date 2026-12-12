@@ -23,6 +23,9 @@ def test_pratt_keeps_separate_sessions_and_venue():
     assert parsed[0]["endTime"] == "2027-01-12T17:30:00+00:00"
     assert parsed[0]["name"] == "AI 101: The Basics at Central Library"
     assert parsed[0]["location"]["address"] == "400 Cathedral Street, Baltimore, MD"
+    assert parsed[0]["tags"] == ["AI"]
+    non_ai = scrape_pratt.parse_events({"events": [{"event": dict(event, title="Email Basics")}]})
+    assert non_ai[0]["tags"] == []
 
 
 def test_pratt_filters_computer_classes_and_paginates(monkeypatch):
