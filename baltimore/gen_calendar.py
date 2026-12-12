@@ -119,6 +119,20 @@ PROCESS_ICS_SOURCES = [
 
 CUSTOM_SCRAPER_SOURCES = [
     {
+        "module": "baltimore.scrape_pratt",
+        "function": "scrape_events",
+        "url": "https://calendar.prattlibrary.org/",
+        "group_name": "Enoch Pratt Free Library",
+        "tags": ["Tech Skills", "Education", "Community"],
+    },
+    {
+        "module": "baltimore.scrape_tedco",
+        "function": "scrape_tedco_events",
+        "url": "https://www.tedcomd.com/events-calendar",
+        "group_name": "TEDCO",
+        "tags": ["Business", "Startup", "Economic Development"],
+    },
+    {
         "module": "baltimore.scrape_macedonia_project",
         "function": "scrape_events",
         "url": "https://www.newcreation-md.org/macedonia-project/",
@@ -517,16 +531,6 @@ def collect_events(city="baltimore", error_logger=None):
         )
     except Exception as e:
         log_error("Error fetching The Garden Church events", e, "https://www.thegardenbaltimore.com/", "baltimore.scrape_gardenchurch")
-
-    try:
-        scrape_tedco = importlib.import_module("baltimore.scrape_tedco")
-        new_events += apply_source_tags(
-            scrape_tedco.scrape_tedco_events(months=2),
-            "https://www.tedcomd.com/events/",
-            ["Economic Development"],
-        )
-    except Exception as e:
-        log_error("Error fetching tedco", e, "https://www.tedcomd.com/events/", "baltimore.scrape_tedco")
 
     try:
         scrape_baltsistercities = importlib.import_module("baltimore.scrape_baltsistercities")

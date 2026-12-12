@@ -1048,11 +1048,6 @@ sources = [
         "tags": ["Government", "MarylandGov", "Politics", "Community", "Economic Development", "Purpose"],
     },
     {
-        "name": "Enoch Pratt Free Library Events",
-        "url": "https://www.prattlibrary.org/events",
-        "tags": ["Government", "MarylandGov", "Politics", "Community", "Purpose"],
-    },
-    {
         "name": "Thread Baltimore Upcoming Events",
         "url": "https://my.thread.org/api/v2/help_center/en-us/categories/360005554572/articles.json",
         "orgImageUrl": "https://www.thread.org/wp-content/uploads/2021/01/thread-official-trademarked-logo.png",
