@@ -1238,6 +1238,7 @@ sources.extend([
         "url": "https://www.tedcomd.com/event/bdc-business-growth-ecosystem-series-innovation-technology-entrepreneurship",
         "source_kind": "web_events_page",
         "tags": [
+            "Technology",
             "Business",
             "Startup",
             "Economic Development"

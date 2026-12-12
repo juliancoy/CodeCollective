@@ -1,5 +1,6 @@
 """Read Pratt's public calendar API, restricted to computer classes."""
 
+import re
 from datetime import datetime, timezone
 
 from http_client import build_session, polite_get
@@ -52,6 +53,7 @@ def parse_events(payload):
                 "location": {"name": venue, "address": address},
                 "imageUrl": event.get("photo_url") or "",
                 "recurring": False,
+                "tags": ["AI"] if re.search(r"\b(?:AI|artificial intelligence)\b", title, re.I) else [],
             })
     return results
 
