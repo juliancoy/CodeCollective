@@ -161,3 +161,48 @@ sources.extend([{'name': 'Nava Baltimore civic technology events',
   'url': 'https://www.eventbrite.com/e/big-idea-connectpreneur-baltimore-forum-nov-12-in-person-tickets-1991799132824',
   'source_kind': 'eventbrite_event',
   'tags': ['Technology', 'Business']}])
+
+# December 2026 LifeTech watch: detail URLs supplement organizer feeds.
+sources.extend([
+    {
+        "name": "BDC Innovation, Technology & Entrepreneurship",
+        "url": "https://www.tedcomd.com/event/bdc-business-growth-ecosystem-series-innovation-technology-entrepreneurship",
+        "source_kind": "web_events_page",
+        "tags": [
+            "Business",
+            "Startup",
+            "Economic Development"
+        ]
+    },
+    {
+        "name": "Strive — Healthcare and Business Networking Baltimore",
+        "url": "https://www.eventbrite.com/e/healthcare-and-business-networking-elevating-your-potential-baltimore-tickets-2003615686454",
+        "source_kind": "eventbrite_event",
+        "tags": [
+            "Health",
+            "Business",
+            "Professional Networking"
+        ]
+    },
+    {
+        "name": "CONNECTpreneur Baltimore February forum",
+        "url": "https://www.eventbrite.com/e/big-idea-connectpreneur-baltimore-forum-feb-4th-in-person-tickets-1991799845957",
+        "source_kind": "eventbrite_event",
+        "tags": [
+            "Startup",
+            "Business",
+            "Professional Networking"
+        ]
+    },
+    {
+        "name": "2027 Carey Business of Health Conference",
+        "url": "https://carey.jhu.edu/events/2027-carey-business-health-conference",
+        "source_kind": "web_events_page",
+        "tags": [
+            "Health",
+            "AI",
+            "Science",
+            "Business"
+        ]
+    }
+])
