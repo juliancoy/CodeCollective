@@ -84,8 +84,7 @@ or tenant origin.
 
 The November 4, 11, 18 and 25 Maryland newsletters were checked against the
 existing regional source lists. Public organizer URLs belong in
-`*/event_sources.py` and institutional calendars in
-`baltimore/extra_event_sources.py`; email tracking URLs and recipient data do not.
+`*/event_sources.py`, including institutional calendars; email tracking URLs and recipient data do not.
 The existing nightly calendar workflow loads these lists. This audit does not
 install an inbox reader or automatically discover new organizers in future mail.
 
