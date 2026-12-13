@@ -38,8 +38,11 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Check out repository
+      - name: Check out current branch head
         uses: actions/checkout@v4
+        # An earlier serialized refresh may have published after this run was queued.
+        with:
+          ref: ${{ github.ref }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
