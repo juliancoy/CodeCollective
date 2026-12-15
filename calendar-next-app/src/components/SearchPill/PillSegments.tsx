@@ -41,10 +41,9 @@ function OptionList({
             type="button"
             onClick={() => onPick(o.id)}
             aria-pressed={selected === o.id}
-            className="t-body w-full rounded-[var(--r-cell)] px-3 py-2 text-left"
+            className="calendar-control t-body w-full rounded-[var(--r-cell)] px-3 py-2 text-left"
             style={{
               color: 'var(--ink)',
-              background: selected === o.id ? 'var(--brand-soft)' : 'transparent',
               minHeight: 44,
             }}
           >
@@ -89,7 +88,7 @@ export default function PillSegments({
     <>
       <Popover.Root open={openSegment === 'where'} onOpenChange={(open) => setOpenSegment(current => open ? 'where' : current === 'where' ? null : current)}>
         <Popover.Trigger
-          className={`${segmentClass} shrink-0 rounded-l-[var(--r-pill)]`}
+          className={`calendar-control ${segmentClass} shrink-0 rounded-l-[var(--r-pill)]`}
           style={{ minHeight: 56 }}
         >
           <span className="t-caption" style={{ color: 'var(--ink-2)' }}>
@@ -119,7 +118,7 @@ export default function PillSegments({
       <span aria-hidden className="my-3 w-px shrink-0" style={{ background: 'var(--line)' }} />
 
       <Popover.Root open={openSegment === 'when'} onOpenChange={(open) => setOpenSegment(current => open ? 'when' : current === 'when' ? null : current)}>
-        <Popover.Trigger className={`${segmentClass} shrink-0`} style={{ minHeight: 56 }}>
+        <Popover.Trigger className={`calendar-control ${segmentClass} shrink-0`} style={{ minHeight: 56 }}>
           <span className="t-caption" style={{ color: 'var(--ink-2)' }}>
             When
           </span>
