@@ -71,17 +71,17 @@ export function SubscribePopover({
               href={googleSubscribeUrl(city)}
               target="_blank"
               rel="noopener noreferrer"
-              className="t-body"
+              className="calendar-control t-body"
               style={rowStyle}
             >
               <ExternalLink size={18} strokeWidth={1.5} aria-hidden style={{ color: 'var(--ink-2)' }} />
               Google Calendar
             </a>
-            <a href={webcalSubscribeUrl(city)} className="t-body" style={rowStyle}>
+            <a href={webcalSubscribeUrl(city)} className="calendar-control t-body" style={rowStyle}>
               <ExternalLink size={18} strokeWidth={1.5} aria-hidden style={{ color: 'var(--ink-2)' }} />
               Apple Calendar or Outlook
             </a>
-            <a href={icsFeedUrl(city)} download className="t-body" style={rowStyle}>
+            <a href={icsFeedUrl(city)} download className="calendar-control t-body" style={rowStyle}>
               <Download size={18} strokeWidth={1.5} aria-hidden style={{ color: 'var(--ink-2)' }} />
               Download .ics file
             </a>

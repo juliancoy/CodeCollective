@@ -173,8 +173,6 @@ export default function MapPanel({
 
         map.on('load', () => {
           if (cancelled) return;
-          retint(map, dark);
-
           map.addSource('events', {
             type: 'geojson',
             data: toGeoJson(events),
@@ -189,8 +187,8 @@ export default function MapPanel({
             source: 'events',
             filter: ['has', 'point_count'],
             paint: {
-              'circle-color': token('--accent-soft', '#E3F3FB'),
-              'circle-stroke-color': token('--accent', '#2C6A8A'),
+              'circle-color': token('--brand-soft', '#d9edff'),
+              'circle-stroke-color': token('--brand-on-bg', '#002a61'),
               'circle-stroke-width': 1,
               'circle-radius': ['step', ['get', 'point_count'], 16, 10, 22, 50, 28],
             },
@@ -216,34 +214,11 @@ export default function MapPanel({
             filter: ['!', ['has', 'point_count']],
             paint: {
               'circle-radius': ['case', ['boolean', ['feature-state', 'active'], false], 16, 10],
-              'circle-color': [
-                'case',
-                ['boolean', ['feature-state', 'active'], false],
-                token('--accent', '#2C6A8A'),
-                ['concat', '#', ['get', 'sector']],
-              ],
+              'circle-color': token('--brand-on-bg', '#002a61'),
               'circle-stroke-width': 2,
-              'circle-stroke-color': token('--surface', '#FFFFFF'),
+              'circle-stroke-color': token('--bg', '#ffffff'),
             },
           });
-
-          // Sector colours are CSS variables, which the style cannot read, so
-          // they are resolved to literals here.
-          const colorExpr: (string | string[])[] = ['match', ['get', 'sector']];
-          for (const s of [
-            'technology', 'education', 'entrepreneurship', 'economics', 'finance',
-            'health', 'politics', 'government', 'culture', 'faith', 'environment',
-            'makerspace', 'other',
-          ]) {
-            colorExpr.push(s, token(`--sector-${s}`, '#747B83'));
-          }
-          colorExpr.push(token('--sector-other', '#747B83'));
-          map.setPaintProperty('points', 'circle-color', [
-            'case',
-            ['boolean', ['feature-state', 'active'], false],
-            token('--accent', '#2C6A8A'),
-            colorExpr,
-          ] as never);
 
           map.on('click', 'clusters', (e) => {
             const f = map.queryRenderedFeatures(e.point, { layers: ['clusters'] })[0];
@@ -288,6 +263,36 @@ export default function MapPanel({
     // Created once; theme and data changes are handled by the effects below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Map paint values are CSS token snapshots, so refresh them when the
+  // effective theme changes without resetting the camera or event selection.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready) return;
+    retint(map, dark);
+    map.setPaintProperty('clusters', 'circle-color', token('--brand-soft', '#d9edff'));
+    map.setPaintProperty('clusters', 'circle-stroke-color', token('--brand-on-bg', '#002a61'));
+    map.setPaintProperty('cluster-count', 'text-color', token('--ink', '#0c1e36'));
+    map.setPaintProperty('points', 'circle-stroke-color', token('--bg', '#ffffff'));
+
+    // Sector colours are CSS variables, which the style cannot read, so
+    // they are resolved to literals here.
+    const colorExpr: (string | string[])[] = ['match', ['get', 'sector']];
+    for (const s of [
+      'technology', 'education', 'entrepreneurship', 'economics', 'finance',
+      'health', 'politics', 'government', 'culture', 'faith', 'environment',
+      'makerspace', 'other',
+    ]) {
+      colorExpr.push(s, token(`--sector-${s}`, '#747B83'));
+    }
+    colorExpr.push(token('--sector-other', '#747B83'));
+    map.setPaintProperty('points', 'circle-color', [
+      'case',
+      ['boolean', ['feature-state', 'active'], false],
+      token('--brand-on-bg', '#002a61'),
+      colorExpr,
+    ] as never);
+  }, [dark, ready]);
 
   // Data and camera follow the filters.
   useEffect(() => {

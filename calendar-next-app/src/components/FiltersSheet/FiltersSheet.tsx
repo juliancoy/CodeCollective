@@ -43,11 +43,10 @@ function Chip({
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className="t-meta flex items-center gap-2 rounded-[var(--r-pill)] border px-3 py-2"
+      className="calendar-control t-meta flex items-center gap-2 rounded-[var(--r-pill)] border px-3 py-2"
       style={{
         minHeight: 44,
-        borderColor: active ? 'var(--brand-on-bg)' : 'var(--line)',
-        background: active ? 'var(--brand-soft)' : 'var(--bg)',
+        borderColor: active ? 'var(--brand-on-bg)' : 'var(--control-edge)',
         color: 'var(--ink)',
       }}
     >
@@ -399,7 +398,7 @@ export function FiltersSheet({
             <button
               type="button"
               onClick={useMyLocation}
-              className="t-meta flex items-center gap-2 rounded-[var(--r-pill)] border px-3 py-2"
+              className="calendar-control t-meta flex items-center gap-2 rounded-[var(--r-pill)] border px-3 py-2"
               style={{ borderColor: 'var(--line)', color: 'var(--ink)', minHeight: 44 }}
             >
               <LocateFixed size={16} strokeWidth={1.5} aria-hidden />
@@ -517,10 +516,8 @@ export function FiltersSheet({
             onApply(draft);
             onOpenChange(false);
           }}
-          className="t-meta tnum rounded-[var(--r-pill)] px-5 py-2.5"
+          className="calendar-control calendar-action t-meta tnum rounded-[var(--r-pill)] px-5 py-2.5"
           style={{
-            background: count === 0 ? 'var(--bg-soft)' : 'var(--brand)',
-            color: count === 0 ? 'var(--ink-2)' : 'var(--brand-ink)',
             minHeight: 44,
             cursor: count === 0 ? 'not-allowed' : 'pointer',
           }}

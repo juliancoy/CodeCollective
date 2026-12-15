@@ -85,6 +85,42 @@
   outline-offset: -2px;
 }
 
+/* Surface controls keep their ink while interaction colors follow the theme.
+   Selected buttons keep a visible edge, even when the pointer is over them. */
+.calendar-control {
+  background-color: var(--control-rest, transparent);
+}
+.calendar-control:is([aria-pressed='true'], [data-popup-open]) {
+  --control-rest: var(--brand-soft);
+  --control-hover: var(--selected-hover-bg);
+  box-shadow: inset 0 0 0 1px var(--brand-on-bg);
+}
+.calendar-action {
+  --control-rest: var(--brand);
+  --control-hover: var(--action-hover-bg);
+  color: var(--brand-ink);
+}
+.calendar-action:disabled {
+  color: var(--ink-2);
+  background-color: var(--bg-soft);
+}
+.calendar-control:enabled:active,
+a.calendar-control:active,
+.calendar-control[data-highlighted] {
+  background-color: var(--control-hover, var(--hover-bg));
+}
+@media (hover: hover) {
+  .calendar-control:enabled:hover,
+  a.calendar-control:hover {
+    background-color: var(--control-hover, var(--hover-bg));
+  }
+}
+
+input[type='search']::placeholder {
+  color: var(--ink-2);
+  opacity: 1;
+}
+
 /* ---------- Utilities ---------- */
 
 .sr-only {
@@ -399,13 +435,18 @@ span.live-dot.h-2 {
 }
 @media (hover: hover) {
   .row-lift:hover {
-    background: var(--bg);
+    background: var(--hover-bg);
     box-shadow: var(--shadow-lift);
     transform: translateY(-1px);
+  }
+  .row-lift.row-selected:hover {
+    background: var(--selected-hover-bg);
+    box-shadow: inset 0 0 0 1px var(--brand-on-bg), var(--shadow-lift);
   }
 }
 .row-selected {
   background: var(--brand-soft);
+  box-shadow: inset 0 0 0 1px var(--brand-on-bg);
 }
 
 .where-row {
@@ -413,7 +454,7 @@ span.live-dot.h-2 {
 }
 @media (hover: hover) {
   .where-row:hover {
-    background: color-mix(in srgb, var(--brand) 8%, transparent);
+    background: var(--hover-bg);
   }
 }
 
@@ -436,6 +477,10 @@ span.live-dot.h-2 {
 /* The grid is a field of 28 quiet cells, so hover is the only thing telling
    you they are all reachable. It stays a surface change, not a lift: 28 tiles
    rising under the pointer would be the noisiest thing on the page. */
+.month-cell:not([aria-disabled='true']) {
+  background-color: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
 .month-cell {
   transition:
     background-color 160ms ease,
@@ -443,8 +488,8 @@ span.live-dot.h-2 {
 }
 @media (hover: hover) {
   .month-cell:hover:not([aria-disabled='true']) {
-    background: var(--bg-soft);
-    box-shadow: inset 0 0 0 1px var(--ink-2);
+    background-color: var(--hover-bg);
+    box-shadow: inset 0 0 0 1px var(--control-edge);
   }
 }
 
@@ -520,7 +565,9 @@ span.live-dot.h-2 {
 
 /* ---------- MapLibre overrides, kept minimal ---------- */
 
-.maplibregl-ctrl-attrib {
+.maplibregl-ctrl.maplibregl-ctrl-attrib {
+  background-color: var(--bg);
+  color: var(--ink-2);
   font-size: 11px;
 }
 .maplibregl-ctrl-attrib-inner a {
@@ -539,7 +586,16 @@ span.live-dot.h-2 {
 .calendar-brand-band a[href='https://orgportal.cc/']:focus-visible {
   outline-color: var(--warm);
 }
-.calendar-view-link:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+@media (hover: hover) {
+  .calendar-view-link:hover,
+  .calendar-brand-band button:hover {
+    box-shadow: inset 0 0 0 1px var(--sky);
+  }
+  .calendar-view-link[aria-current='page']:hover {
+    box-shadow: inset 0 0 0 1px var(--brand);
+  }
+  .calendar-view-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }

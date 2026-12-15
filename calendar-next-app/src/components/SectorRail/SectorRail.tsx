@@ -79,7 +79,7 @@ export function SectorRail({ lens, selected, onSelect }: SectorRailProps) {
           aria-pressed={active}
           onClick={() => onSelect(isAll ? null : item.id)}
           // A 76px floor plus 12px of padding, so labels can never touch.
-          className="rail-item flex flex-col items-center justify-center gap-1 px-3"
+          className="calendar-control rail-item flex rounded-[var(--r-cell)] flex-col items-center justify-center gap-1 px-3"
           style={{
             minWidth: 76,
             minHeight: 56,

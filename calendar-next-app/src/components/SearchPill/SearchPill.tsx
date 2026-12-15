@@ -102,7 +102,7 @@ export function SearchPill({
           setPending('where');
           setSegmentsReady(true);
         }}
-        className={`${segmentClass} shrink-0 rounded-l-[var(--r-pill)]`}
+        className={`calendar-control ${segmentClass} shrink-0 rounded-l-[var(--r-pill)]`}
         style={{ minHeight: 56 }}
       >
         <span className="t-caption" style={{ color: 'var(--ink-2)' }}>
@@ -121,7 +121,7 @@ export function SearchPill({
           setPending('when');
           setSegmentsReady(true);
         }}
-        className={`${segmentClass} shrink-0`}
+        className={`calendar-control ${segmentClass} shrink-0`}
         style={{ minHeight: 56 }}
       >
         <span className="t-caption" style={{ color: 'var(--ink-2)' }}>
@@ -223,7 +223,7 @@ export function SearchPill({
                 inputRef.current?.focus();
               }}
               aria-label="Clear search"
-              className="shrink-0 rounded-full p-1"
+              className="calendar-control shrink-0 rounded-full p-1"
               style={{ color: 'var(--ink-2)' }}
             >
               <X size={16} strokeWidth={1.5} aria-hidden />

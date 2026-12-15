@@ -116,7 +116,7 @@ export function MonthGrid({ events, tz, todayKey, sectorColor, onPickDay }: Mont
             onClick={() => setPage((p) => Math.max(0, p - 1))}
             disabled={page === 0}
             aria-label="Previous four weeks"
-            className="flex items-center justify-center rounded-[var(--r-cell)] border"
+            className="calendar-control flex items-center justify-center rounded-[var(--r-cell)] border"
             style={{
               borderColor: 'var(--line)',
               color: 'var(--ink-2)',
@@ -130,7 +130,7 @@ export function MonthGrid({ events, tz, todayKey, sectorColor, onPickDay }: Mont
           <button
             type="button"
             onClick={() => setPage(0)}
-            className="t-meta rounded-[var(--r-cell)] border px-3"
+            className="calendar-control t-meta rounded-[var(--r-cell)] border px-3"
             style={{ borderColor: 'var(--line)', color: 'var(--ink)', minHeight: 44 }}
           >
             Today
@@ -139,7 +139,7 @@ export function MonthGrid({ events, tz, todayKey, sectorColor, onPickDay }: Mont
             type="button"
             onClick={() => setPage((p) => p + 1)}
             aria-label="Next four weeks"
-            className="flex items-center justify-center rounded-[var(--r-cell)] border"
+            className="calendar-control flex items-center justify-center rounded-[var(--r-cell)] border"
             style={{ borderColor: 'var(--line)', color: 'var(--ink-2)', minWidth: 44, minHeight: 44 }}
           >
             <ChevronRight size={18} strokeWidth={1.5} aria-hidden />
@@ -195,12 +195,6 @@ export function MonthGrid({ events, tz, todayKey, sectorColor, onPickDay }: Mont
                   onClick={() => onPickDay(dayKey)}
                   onFocus={() => setFocusKey(dayKey)}
                   className="month-cell flex min-h-[74px] flex-col items-stretch rounded-[var(--r-cell)] p-1.5 text-left sm:min-h-[116px] sm:p-2"
-                  style={{
-                    // A spent day keeps its place in the week but stops
-                    // competing: no surface, no ring, nothing but the numeral.
-                    background: isPast ? 'transparent' : 'var(--bg)',
-                    boxShadow: isPast ? undefined : 'inset 0 0 0 1px var(--line)',
-                  }}
                 >
                   {/* A 390px screen gives each cell about 48px. Stacked, the
                       numeral and the count both stay legible there; side by
