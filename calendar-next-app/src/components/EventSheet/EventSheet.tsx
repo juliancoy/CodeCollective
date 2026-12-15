@@ -270,8 +270,8 @@ function Actions({
         href={event.url}
         target="_blank"
         rel="noopener noreferrer"
-        className="t-meta flex items-center gap-2 rounded-[var(--r-pill)] px-4 py-2.5"
-        style={{ background: 'var(--brand)', color: 'var(--brand-ink)', minHeight: 44 }}
+        className="calendar-control calendar-action t-meta flex items-center gap-2 rounded-[var(--r-pill)] px-4 py-2.5"
+        style={{ minHeight: 44 }}
       >
         <ExternalLink size={16} strokeWidth={1.5} aria-hidden />
         View event page
@@ -279,8 +279,8 @@ function Actions({
 
       <Menu.Root>
         <Menu.Trigger
-          className="t-meta flex items-center gap-2 rounded-[var(--r-pill)] border px-4 py-2.5"
-          style={{ borderColor: 'var(--line)', color: 'var(--ink)', minHeight: 44 }}
+          className="calendar-control t-meta flex items-center gap-2 rounded-[var(--r-pill)] border px-4 py-2.5"
+          style={{ borderColor: 'var(--control-edge)', color: 'var(--ink)', minHeight: 44 }}
         >
           <CalendarPlus size={16} strokeWidth={1.5} aria-hidden />
           Add to calendar
@@ -292,13 +292,13 @@ function Actions({
                 href={googleCalendarUrl(event)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="t-meta"
+                className="calendar-control t-meta"
                 style={menuItemStyle}
               >
                 Google Calendar
               </Menu.LinkItem>
               <Menu.Item
-                className="t-meta"
+                className="calendar-control t-meta"
                 style={menuItemStyle}
                 onClick={() => downloadIcs(event, onToast)}
               >
@@ -312,8 +312,8 @@ function Actions({
       <button
         type="button"
         onClick={() => void share()}
-        className="t-meta flex items-center gap-2 rounded-[var(--r-pill)] border px-4 py-2.5"
-        style={{ borderColor: 'var(--line)', color: 'var(--ink)', minHeight: 44 }}
+        className="calendar-control t-meta flex items-center gap-2 rounded-[var(--r-pill)] border px-4 py-2.5"
+        style={{ borderColor: 'var(--control-edge)', color: 'var(--ink)', minHeight: 44 }}
       >
         <Share2 size={16} strokeWidth={1.5} aria-hidden />
         Share
@@ -322,8 +322,8 @@ function Actions({
       <Menu.Root>
         <Menu.Trigger
           aria-label="More actions"
-          className="flex items-center justify-center rounded-[var(--r-pill)] border px-3"
-          style={{ borderColor: 'var(--line)', color: 'var(--ink)', minHeight: 44, minWidth: 44 }}
+          className="calendar-control flex items-center justify-center rounded-[var(--r-pill)] border px-3"
+          style={{ borderColor: 'var(--control-edge)', color: 'var(--ink)', minHeight: 44, minWidth: 44 }}
         >
           <MoreHorizontal size={18} strokeWidth={1.5} aria-hidden />
         </Menu.Trigger>
@@ -331,7 +331,7 @@ function Actions({
           <Menu.Positioner sideOffset={8} align="end">
             <Menu.Popup style={menuPopupStyle}>
               <Menu.Item
-                className="t-meta flex items-center gap-2"
+                className="calendar-control t-meta flex items-center gap-2"
                 style={menuItemStyle}
                 onClick={() => void copyText(eventJson(event), onToast, 'Event details copied')}
               >
@@ -340,7 +340,7 @@ function Actions({
               </Menu.Item>
               <Menu.LinkItem
                 href={reportMailto(event)}
-                className="t-meta flex items-center gap-2"
+                className="calendar-control t-meta flex items-center gap-2"
                 style={menuItemStyle}
               >
                 <Flag size={16} strokeWidth={1.5} aria-hidden />
