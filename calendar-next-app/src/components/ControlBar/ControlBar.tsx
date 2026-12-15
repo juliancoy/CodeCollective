@@ -60,9 +60,9 @@ export function ControlBar({
             type="button"
             onClick={onOpenFilters}
             aria-label={filterCount > 0 ? `Filters, ${filterCount} active` : 'Filters'}
-            className="t-meta flex items-center justify-center gap-2 rounded-[var(--r-pill)] border px-3"
+            className="calendar-control t-meta flex items-center justify-center gap-2 rounded-[var(--r-pill)] border px-3"
             style={{
-              borderColor: 'var(--line)',
+              borderColor: 'var(--control-edge)',
               color: 'var(--ink)',
               minWidth: 44,
               minHeight: 40,
@@ -95,11 +95,10 @@ export function ControlBar({
                     type="button"
                     aria-pressed={view === v}
                     onClick={() => onView(v)}
-                    className="t-meta rounded-[var(--r-pill)] px-3"
+                    className="calendar-control t-meta rounded-[var(--r-pill)] px-3"
                     style={{
                       minHeight: 32,
-                      background: view === v ? 'var(--brand)' : 'transparent',
-                      color: view === v ? 'var(--brand-ink)' : 'var(--ink-2)',
+                      color: view === v ? 'var(--ink)' : 'var(--ink-2)',
                       fontWeight: view === v ? 600 : 400,
                     }}
                   >
@@ -131,7 +130,7 @@ export function ControlBar({
                       height: 24,
                       padding: 3,
                       background: mapOn ? 'var(--brand)' : 'var(--bg-soft)',
-                      border: `1px solid ${mapOn ? 'var(--brand-on-bg)' : 'var(--line)'}`,
+                      border: `1px solid ${mapOn ? 'var(--brand-on-bg)' : 'var(--control-edge)'}`,
                     }}
                   >
                     <span
