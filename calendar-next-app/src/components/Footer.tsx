@@ -58,11 +58,10 @@ export function Footer({ organizers }: { organizers: number }) {
               type="button"
               aria-pressed={theme === id}
               onClick={() => pick(id)}
-              className="t-caption flex items-center gap-2 rounded-[var(--r-pill)] border px-3"
+              className="calendar-control t-caption flex items-center gap-2 rounded-[var(--r-pill)] border px-3"
               style={{
                 minHeight: 44,
-                borderColor: theme === id ? 'var(--brand-on-bg)' : 'var(--line)',
-                background: theme === id ? 'var(--brand-soft)' : 'transparent',
+                borderColor: theme === id ? 'var(--brand-on-bg)' : 'var(--control-edge)',
                 color: 'var(--ink)',
               }}
             >
