@@ -101,7 +101,8 @@ class EventbriteScraper:
                     candidates.append(url)
         return candidates[0] if candidates else None
 
-    def _extract_events_from_next_data(self, html_content: str) -> Optional[List[Dict[str, Any]]]:
+    @staticmethod
+    def _read_next_data(html_content: str) -> Optional[Dict[str, Any]]:
         next_data_match = re.search(
             r'<script[^>]*id=["\']__NEXT_DATA__["\'][^>]*>(.*?)</script>',
             html_content,
@@ -111,8 +112,14 @@ class EventbriteScraper:
             return None
 
         try:
-            next_data = json.loads(next_data_match.group(1))
+            data = json.loads(next_data_match.group(1))
         except json.JSONDecodeError:
+            return None
+        return data if isinstance(data, dict) else None
+
+    def _extract_events_from_next_data(self, html_content: str) -> Optional[List[Dict[str, Any]]]:
+        next_data = self._read_next_data(html_content)
+        if next_data is None:
             return None
 
         page_props = (next_data.get("props") or {}).get("pageProps") or {}
@@ -401,13 +408,18 @@ class EventbriteScraper:
             timezone_name = str(event_data.get("timezone") or "UTC").strip()
 
             start_iso = self._build_iso_datetime(start_date, start_time, timezone_name)
-            end_iso = self._build_iso_datetime(end_date or start_date, end_time, timezone_name)
+            end_iso = self._build_iso_datetime(end_date or start_date, end_time, timezone_name) if end_time else None
             if not start_iso:
                 return None
 
-            end_for_filter = self._parse_datetime(end_iso) if end_iso else self._parse_datetime(start_iso)
+            start_at = datetime.fromisoformat(start_iso)
+            if end_iso and datetime.fromisoformat(end_iso) <= start_at:
+                end_iso = None
+            end_for_filter = datetime.fromisoformat(end_iso) if end_iso else start_at
             if end_for_filter <= datetime.now(timezone.utc):
                 return None
+            if not end_iso:
+                end_iso = self._recover_organizer_end(event_data, start_at)
 
             is_online = bool(event_data.get("is_online_event"))
             image_data = event_data.get("image") or {}
@@ -428,6 +440,45 @@ class EventbriteScraper:
         except Exception as e:
             logger.warning(f"Failed to format Next.js event payload: {e}")
             return None
+
+    def _recover_organizer_end(self, event_data: Dict[str, Any], start_at: datetime) -> Optional[str]:
+        """Recover a missing duration only from the matching public event detail."""
+        event_id = str(event_data.get("id") or "")
+        if not re.fullmatch(r"[0-9]+", event_id):
+            return None
+        try:
+            url = urlparse(event_data.get("url") or "")
+            if (url.scheme != "https" or url.netloc not in {"www.eventbrite.com", "eventbrite.com"}
+                    or not re.fullmatch(r"/e/[^/]+-" + event_id + r"/?", url.path)):
+                return None
+            # Keep the lookup on Eventbrite and discard tracking parameters.
+            next_data = self._read_next_data(self._fetch_page(f"https://www.eventbrite.com{url.path}"))
+            if next_data is None:
+                return None
+            page_props = (next_data.get("props") or {}).get("pageProps") or {}
+            context = page_props.get("context") or {}
+            basic_info = context.get("basicInfo") or {}
+            if str(basic_info.get("id") or "") != event_id:
+                return None
+            start = self._detail_datetime(basic_info.get("startDate") or {})
+            end = self._detail_datetime(basic_info.get("endDate") or {})
+            # The detail must describe this occurrence, not a different time slot.
+            if start == start_at and end is not None and end > start_at:
+                return end.astimezone(timezone.utc).isoformat()
+        except Exception as exc:
+            # Missing/malformed/unavailable details must not hide a valid listing.
+            logger.warning("Could not recover end time for Eventbrite event %s: %s", event_id, exc)
+        return None
+
+    @staticmethod
+    def _detail_datetime(date_info: Dict[str, Any]) -> Optional[datetime]:
+        if date_info.get("utc"):
+            value = datetime.fromisoformat(date_info["utc"].replace("Z", "+00:00"))
+            return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
+        if date_info.get("local") and date_info.get("timezone"):
+            value = datetime.fromisoformat(date_info["local"])
+            return value if value.tzinfo else value.replace(tzinfo=ZoneInfo(date_info["timezone"]))
+        return None
 
     def _format_next_data_location(self, event_data: Dict[str, Any], is_online: bool) -> Dict[str, Any]:
         if is_online:
@@ -495,6 +546,8 @@ class EventbriteScraper:
                     break
                 except ValueError:
                     continue
+            else:
+                return None
 
         try:
             tz = ZoneInfo(timezone_name) if timezone_name else timezone.utc
