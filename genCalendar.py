@@ -1251,41 +1251,35 @@ def events_to_ics(events_json, city, output_file="baltimore_tech_events.ics"):
         
         event.add('description', full_description)
         
-        # Set date/time information
+        # Serialize both instants as UTC. Unnamed fixed offsets otherwise become
+        # floating wall times in iCalendar, depending on the version of icalendar.
         start_str = event_data.get("startDate")
         end_str = event_data.get("endTime")
-        
-        if start_str:
-            # Parse ISO format dates
-            try:
-                start_time = parse(start_str)
-                # Make timezone aware if needed
-                if start_time.tzinfo is None:
-                    source_timezone = _event_source_timezone(event_data, default_timezone)
-                    start_time = source_timezone.localize(start_time)
-                
-                event.add('dtstart', start_time)
-                
-                if end_str:
-                    end_time = parse(end_str)
-                    if end_time.tzinfo is None:
-                        source_timezone = _event_source_timezone(event_data, default_timezone)
-                        end_time = source_timezone.localize(end_time)
-                    event.add('dtend', end_time)
-                else:
-                    # Default to 2 hours if no end time specified
-                    event.add('dtend', start_time + datetime.timedelta(hours=2))
-                    
-            except ValueError as e:
-                print(f"Error parsing date for event {event_data.get('name', 'Unknown')}: {e}")
-                print(f"Start date string: {start_str}")
-                if end_str:
-                    print(f"End date string: {end_str}")
-                continue
-        else:
-            print(f"Warning: Event '{event_data.get('name', 'Unknown')}' has no start date, skipping...")
+        source_timezone = _event_source_timezone(event_data, default_timezone)
+
+        def parse_utc(value):
+            parsed = parse(value)
+            if parsed.tzinfo is None:
+                parsed = source_timezone.localize(parsed)
+            return parsed.astimezone(datetime.timezone.utc)
+
+        try:
+            start_time = parse_utc(start_str)
+        except (ValueError, TypeError, OverflowError) as exc:
+            print(f"Skipping ICS event {event_data.get('name', 'Unknown')}: invalid start ({exc})")
             continue
-        
+        event.add('dtstart', start_time)
+
+        if end_str:
+            try:
+                end_time = parse_utc(end_str)
+                if end_time > start_time:
+                    event.add('dtend', end_time)
+            except (ValueError, TypeError, OverflowError):
+                # A bad end does not invalidate a known start, and we do not
+                # invent a duration when the source has not confirmed one.
+                pass
+
         # Set location
         if location_str:
             event.add('location', location_str)
