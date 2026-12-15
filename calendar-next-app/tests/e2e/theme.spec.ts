@@ -2,11 +2,12 @@ import { expect, test, type Locator } from '@playwright/test';
 
 function contrast(foreground: string, background: string) {
   function luminance(color: string) {
-    const [r, g, b] = color.match(/[\d.]+/g)!.slice(0, 3).map(value => {
-      const n = Number(value) / 255;
-      return n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4;
-    });
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    const channels = color.match(/[\d.]+/g)!;
+    return [0.2126, 0.7152, 0.0722].reduce((sum, weight, index) => {
+      const n = Number(channels[index]) / 255;
+      const linear = n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4;
+      return sum + weight * linear;
+    }, 0);
   }
   const a = luminance(foreground);
   const b = luminance(background);
