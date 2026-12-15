@@ -140,11 +140,10 @@ export default function PhoneSearch({
                     type="button"
                     aria-pressed={c.id === city}
                     onClick={() => onCity(c.id)}
-                    className="t-meta rounded-[var(--r-pill)] border px-3"
+                    className="calendar-control t-meta rounded-[var(--r-pill)] border px-3"
                     style={{
                       minHeight: 44,
-                      borderColor: c.id === city ? 'var(--brand-on-bg)' : 'var(--line)',
-                      background: c.id === city ? 'var(--brand-soft)' : 'transparent',
+                      borderColor: c.id === city ? 'var(--brand-on-bg)' : 'var(--control-edge)',
                       color: 'var(--ink)',
                     }}
                   >
@@ -165,11 +164,10 @@ export default function PhoneSearch({
                     type="button"
                     aria-pressed={o.id === datePreset}
                     onClick={() => onWhen(o.id)}
-                    className="t-meta rounded-[var(--r-pill)] border px-3"
+                    className="calendar-control t-meta rounded-[var(--r-pill)] border px-3"
                     style={{
                       minHeight: 44,
-                      borderColor: o.id === datePreset ? 'var(--brand-on-bg)' : 'var(--line)',
-                      background: o.id === datePreset ? 'var(--brand-soft)' : 'transparent',
+                      borderColor: o.id === datePreset ? 'var(--brand-on-bg)' : 'var(--control-edge)',
                       color: 'var(--ink)',
                     }}
                   >
@@ -236,8 +234,8 @@ export default function PhoneSearch({
             <button
               type="button"
               onClick={() => onOpenChange(false)}
-              className="t-meta tnum rounded-[var(--r-pill)] px-5"
-              style={{ background: 'var(--brand)', color: 'var(--brand-ink)', minHeight: 44 }}
+              className="calendar-control calendar-action t-meta tnum rounded-[var(--r-pill)] px-5"
+              style={{ minHeight: 44 }}
             >
               Show {resultCount.toLocaleString('en-US')} events
             </button>
