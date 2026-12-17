@@ -80,6 +80,7 @@ def _normalize_event_schema(item: Dict[str, Any], source_url: str) -> Dict[str, 
         "location": {"name": loc_name, "address": loc_addr},
         "imageUrl": image_url,
         "source": source_url,
+        "organizer": item.get("organizer") or [],
     }
 
 

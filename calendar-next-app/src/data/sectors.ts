@@ -26,6 +26,7 @@ export const SECTORS: SectorDef[] = [
       'Open Source', 'Tech Community',
     ],
   },
+  { id: 'play', label: 'Play', matches: ['Play', 'Sports', 'Recreation', 'Games'] },
   { id: 'education', label: 'Education', matches: ['Education', 'Science', 'Lifelong Learning', 'Youth Education'] },
   { id: 'entrepreneurship', label: 'Entrepreneurship', matches: ['Entrepreneurship', 'Business', 'Startup', 'Career Growth', 'Professional Networking'] },
   { id: 'economics', label: 'Economics', matches: ['Economics', 'Economic Development'] },
@@ -48,7 +49,7 @@ export const MAP_ORDER: SectorId[] = SECTORS.map((s) => s.id);
  * listings but it is why someone opens a calendar branded for technologists.
  */
 export const RAIL_ORDER: SectorId[] = [
-  'technology', 'entrepreneurship', 'makerspace', 'education', 'economics',
+  'technology', 'entrepreneurship', 'play', 'makerspace', 'education', 'economics',
   'finance', 'health', 'environment', 'culture', 'government', 'politics',
   'faith', 'other',
 ];

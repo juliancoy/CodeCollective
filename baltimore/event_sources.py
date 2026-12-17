@@ -63,6 +63,8 @@ sources = [
         "url": "https://api.lu.ma/user/profile/events-hosting?user_api_id=usr-lMWWZhTe9zTD0A9",
         "tags": ["Business", "Startup", "Community"],
     },
+    {"name": "Coffee Social", "url": "https://www.eventbrite.com/e/coffee-social-tickets-2005593739865", "tags": ["Play", "Community"]},
+    {"name": "Volo Sports Baltimore", "url": "https://www.volosports.com/baltimore", "source_kind": "volo", "tags": ["Play", "Sports"]},
     {
         "name": "Words, Wings & Wine",
         "url": "https://wordswingsandwine.com/",

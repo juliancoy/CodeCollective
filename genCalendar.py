@@ -1,3 +1,4 @@
+from calendar_classification import classify_event
 import scrape_meetup
 import copy
 from difflib import SequenceMatcher
@@ -540,6 +541,7 @@ def fetch_events_from_source(source, city):
             ),
         ),
         "startdmv": ("Fetching events from", lambda: scrape_startdmv.scrape(source_url)),
+        "volo": ("Fetching events from", lambda: importlib.import_module("scrape_volo").scrape(source_url)),
         "web_events_page": (
             "Fetching events from",
             lambda: scrape_web_events.parse_web_events_page(
@@ -915,6 +917,10 @@ def enrich_event_tags_by_content(events):
             if "Environment" not in tag_set:
                 tags.append("Environment")
                 tag_set.add("Environment")
+        for category in classify_event(event):
+            if category not in tag_set:
+                tags.append(category)
+                tag_set.add(category)
 
         if tags != list(event.get("tags") or []):
             event["tags"] = tags

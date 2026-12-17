@@ -2,6 +2,7 @@ import {
   CircleDashed,
   Coins,
   Cpu,
+  Gamepad2,
   GraduationCap,
   HeartPulse,
   Landmark,
@@ -23,6 +24,7 @@ import type { SectorId } from '../data/types';
 const ICONS: Record<SectorId | 'all', typeof Cpu> = {
   all: LayoutGrid,
   technology: Cpu,
+  play: Gamepad2,
   entrepreneurship: Rocket,
   makerspace: Wrench,
   education: GraduationCap,

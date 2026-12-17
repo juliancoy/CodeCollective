@@ -41,6 +41,7 @@ export type RawEvent = {
 
 export type SectorId =
   | 'technology'
+  | 'play'
   | 'education'
   | 'entrepreneurship'
   | 'economics'
