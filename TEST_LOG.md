@@ -217,3 +217,11 @@ Tested file fingerprint: 435dbfa067486d85f24bbcbbe85250ef017cb2678ae7212cc99644e
 
 - `./scripts/build_calendar_next.sh` initially caught a missing ZIP lookup block during the component conversion. Restored the existing lookup logic and rebuilt successfully. Content fingerprint `12caf2105aad2be8782303577edf7e2265028ca94e14e206db5a95db259841e9` covers the served entry, app, toolbar, and dropdown code.
 - Chromium via `node --input-type=module` passed at 390px and 1440px. Verified nonmodal anchoring within the viewport, expandable filter sections, draft application and persistence, and dismissal by Escape and outside click. Reviewed both viewport captures.
+
+## 2026-12-18 — Calendar Next production release
+
+- Reviewed and rebased release `27f43b6087ca8f9aca0e7fbfb80ddd99ad6f72c1` onto the latest upstream calendar refresh. Verified all 613 added Baltimore occurrences survived the merge. Parsed the two reconciled iCalendar files and verified unique UIDs while preserving the upstream entries and their UIDs.
+- `npm --prefix calendar-next-app test` initially reported 180 passes and seven outdated snapshot expectations. Updated the snapshot expectations to reflect removed placeholders and the Government/Politics split. `npm --prefix calendar-next-app test -- src/data/snapshot.test.ts` then passed all 17 snapshot tests. Other Calendar Next test inputs were unchanged.
+- `python3 -m pytest -q -c /dev/null --rootdir=. --confcutdir=. tests/test_calendar_classification.py tests/test_calendar_dedupe.py tests/test_scrape_web_events.py tests/test_scrape_mobilize.py` passed 25 tests. `node --test cloudflare/*.test.mjs` passed 38 tests. Rebase resolutions affected feed data and release notes, and the application and Worker test inputs were unchanged.
+- `./deploy.sh --component site --target prod --dry-run` passed. `./deploy.sh --component site --target prod --skip-build` deployed Code Collective Worker version `fe2c7e11-f402-4191-94f2-2c434e10c102` from the validated bundle and passed its post-deploy checks.
+- `node /tmp/cc-release-production-check.mjs 27f43b6087ca8f9aca0e7fbfb80ddd99ad6f72c1` verified the published revision and homepages on Code Collective and the Worker hostname, the OrgPortal homepage and its entry asset, the production Filters dropdown, and 55 matching events in both the Maslow Food Agenda and its iCalendar subscription.
