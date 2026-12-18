@@ -6,5 +6,6 @@ if [[ ! -d "$APP_DIR/node_modules" ]]; then
   npm ci --prefix "$APP_DIR"
 fi
 VITE_BASE=/calendar-next/ npm --prefix "$APP_DIR" run build
+(cd "$APP_DIR" && node scripts/build-subscription.mjs)
 mkdir -p "$ROOT_DIR/calendar-next"
 rsync -a --delete "$APP_DIR/dist/" "$ROOT_DIR/calendar-next/"

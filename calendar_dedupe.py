@@ -1,6 +1,7 @@
 import datetime
 import json
 import os
+from zoneinfo import ZoneInfo
 
 from dateutil.parser import parse
 
@@ -148,6 +149,7 @@ def _normalize_recurrence_config(event, base_start):
 
     return {
         "freq": freq,
+        "timezone": recurrence.get("timezone"),
         "interval": _coerce_positive_int(recurrence.get("interval"), 1),
         "byweekday": byweekday,
         "until": _parse_recurrence_until(recurrence.get("until")),
@@ -171,6 +173,8 @@ def _build_manual_recurrence_instances(event, today_date, end_date):
             return [event]
 
         duration = _event_duration(event, base_start)
+        if recurrence["timezone"]:
+            base_start = base_start.astimezone(ZoneInfo(recurrence["timezone"]))
         until_date = recurrence["until"] or end_date
         window_end = min(until_date, end_date)
         if window_end < today_date:

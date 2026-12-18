@@ -15,7 +15,8 @@ export type FeedResult = {
   fetchedAt: number;
 };
 
-const MODE = (import.meta.env?.VITE_DATA_SOURCE as string | undefined) ?? 'live';
+const MOUNTED_FEED = globalThis.document?.querySelector('meta[name="calendar-feed"][content="mounted"]');
+const MODE = MOUNTED_FEED ? 'local' : (import.meta.env?.VITE_DATA_SOURCE ?? 'live');
 const BASE = import.meta.env?.BASE_URL ?? '/';
 
 /**
@@ -31,7 +32,7 @@ const SNAPSHOT_FALLBACK = import.meta.env?.VITE_SNAPSHOT_FALLBACK === '1';
 const SNAPSHOT_DATE = (import.meta.env?.VITE_SNAPSHOT_DATE as string | undefined) ?? null;
 
 function liveUrl(city: CityId): string {
-  return `https://codecollective.us/${city}/upcoming_events.json`;
+  return MODE === 'local' ? `/api/calendar/${city}` : `https://codecollective.us/${city}/upcoming_events.json`;
 }
 
 function snapshotUrl(city: CityId): string {

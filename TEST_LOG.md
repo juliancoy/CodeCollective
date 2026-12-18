@@ -58,3 +58,162 @@ Base: 857faf358d3540c556339f878d9eb149767d988a. Staged patch SHA-256 before this
 - npm --prefix calendar-next-app run typecheck: PASS.
 - python -m pytest -q tests/test_calendar_classification.py tests/test_scrape_web_events.py: collection failed because geopy was missing.
 - Same pytest command in an isolated virtual environment with geopy installed: PASS, 18 tests.
+
+## 2026-12-17 — Calendar Art and Music categories
+
+Tested on base revision `76c54c1b` with patch SHA-256 `2ea263340d0431f0192356801dbf07eeae10a5f1808850feaa5726bf560deb59` before this log entry.
+
+- `python3 -m pytest -q tests/test_calendar_classification.py tests/test_scrape_web_events.py` passed, 19 tests.
+- `npm --prefix calendar-next-app test` passed, 182 tests.
+- `npm --prefix calendar-next-app run typecheck` passed.
+- `cmp data/category_maps/community_sectors.json calendar-next-app/src/data/lenses/community_sectors.json` passed.
+- `git diff --check` passed.
+
+## 2026-12-17 — Calendar topic discovery
+
+Base revision `76c54c1b`. Saved Baltimore feed SHA-256 `80994b6d44080ea21fa71e171623e4492a61787a5212b3a873730c0bf7ebd651`.
+
+- `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 -m scripts.discover_calendar_topics baltimore/upcoming_events.json --clusters 12` passed on the initial title and description prototype. It modeled 777 distinct texts from 1,711 rows.
+- `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 -m scripts.discover_calendar_topics baltimore/upcoming_events.json --clusters 20` passed with URL removal and alphabetic tokenization. All 777 modeled rows were accounted for across 20 clusters. Script SHA-256 `7d6b1c6f16eee778e2537545d569815ef016ea456f764229789f33bdaf219634`.
+- `git diff --check` passed.
+
+## 2026-12-17 — Calendar Next shared navigation
+
+- Command `./scripts/build_calendar_next.sh` failed on a duplicate import and props declaration at content fingerprint `d01b2d54bedf4b482050d41a3bedface87b98457a78ae2e47757f32ba9d58805`.
+- Command `./scripts/build_calendar_next.sh` passed TypeScript and Vite build at content fingerprint `0913d257ee4231123dfa41d214ccb64f1101a7463addfc52f418a1007aefa1b4`.
+
+## 2026-12-17 — Calendar topic series weighting and embedding comparison
+
+Base revision `76c54c1b`. Script SHA-256 `6e746f33c47dca5dbdf58c2b414d4e514a55bfdab7d660e9de455e5a64f78ca8`. Baltimore feed SHA-256 `80994b6d44080ea21fa71e171623e4492a61787a5212b3a873730c0bf7ebd651`.
+
+- `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 -m scripts.discover_calendar_topics baltimore/upcoming_events.json --clusters 20 --no-series-weighting --probe 'Orioles=orioles' --probe 'Skating=\bskat(?:e|ing)\b'` passed. Largest groups contained 49 of 129 Orioles matches and 11 of 13 skating matches.
+- The same command with weighting enabled (omitting `--no-series-weighting`) passed. Largest groups contained 129 of 129 Orioles matches and 13 of 13 skating matches.
+- `git diff --check` passed.
+- The weighted command with `PYTHONPATH=/tmp/calendar-embedding-deps OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 HF_HUB_OFFLINE=1` and `--embedding-model /tmp/calendar-minilm` passed. MiniLM revision `c9745ed1d9f207416be6d2e6f8de32d1f16199bf`, weights SHA-256 `53aa51172d142c89d9012cce15ae4d6cc0ca6895895114379cacb4fab128d9db`, sentence-transformers 3.4.1 and transformers 4.48.3. Largest groups contained 129 Orioles matches among 140 events and 12 skating matches among 34 events. All three runs assigned all 777 modeled events.
+- Local Chromium smoke check via Playwright and `node /tmp/code-collective-calendar-review.mjs` passed at 1440px and 390px against build fingerprint `65a847c7b8714e7eecd4ef04b9d98e9bc151ac7946669361ca368b045fcd7966`. The browser rendered the Baltimore feed, matched the homepage navigation links, and verified search placement, sticky header positioning, and no horizontal overflow.
+
+## 2026-12-17 — Calendar Next toolbar dropdown
+
+- Command `./scripts/build_calendar_next.sh` passed TypeScript and Vite build. Served build fingerprint `8ac47d7756ab335666d4565878b39cf862e7234e7b1fd5b601e6e3f32104b495`.
+- Command `node /tmp/code-collective-calendar-review.mjs` passed at 1440px. Its 390px assertion incorrectly required the taller search button to start inside the view button. Corrected the assertion to check center alignment.
+- Command `node /tmp/code-collective-calendar-review.mjs` passed at 1440px and 390px on the same build after the assertion correction. Verified a single toolbar row, keyboard opening and dismissal, all four city-preserving links, and sticky positioning.
+
+## 2026-12-17 — Local calendar classification preview
+
+- Build command: `VITE_BASE=/ VITE_DATA_SOURCE=snapshot VITE_SNAPSHOT_DATE='17 December 2026' npm --prefix calendar-next-app run build:only -- --outDir /tmp/codecollective-classifications.0jZAK1`. Passed. Built app SHA-256 249aa4926edde5fdb4759080ca1cbfae02ee8ed0c3d84fc6cb0782338e09bafe.
+- Playwright Chromium smoke check via `node --input-type=module` passed. Clicked Art, Music, and Play at `http://127.0.0.1:4178/` and verified each became selected. Baltimore preview feed SHA-256 2d38826cc541c29c799cd68893078a83092356ce46ab04396b38c8669922b714.
+- The same check opened `/topics.html` and verified all 20 topic sections. Review HTML SHA-256 2b4d6bd033d01fc8a1610b3a9bc7c93ac3cbc59442a9cc48eaf4b8676332c68b.
+
+## 2026-12-18 — Docker calendar classification preview
+
+- `VITE_BASE=/calendar-next/ VITE_DATA_SOURCE=snapshot VITE_SNAPSHOT_DATE='17 December 2026' npm --prefix calendar-next-app run build:only -- --outDir <temporary directory>` passed. App SHA-256 `eb0f82c1358f377311e0d68eb5931527431a5d48f0ab251d728d1d5d878d2b65`.
+- Verified the calendar and topic review over port 8877 in the existing `codecollective-website` Docker container. Playwright via `node --input-type=module` passed for the Art, Music, and Play filters, all 20 topic sections, and the return link. Baltimore snapshot SHA-256 `2d38826cc541c29c799cd68893078a83092356ce46ab04396b38c8669922b714`. Topic page SHA-256 `f9af06d89f0a5191b8915445174c5e51efb0f5c9f38a637f229be2511b356cba`.
+
+## 2026-12-18 — Calendar hover fills
+
+- Docker preview build with VITE_BASE=/calendar-next/ and VITE_DATA_SOURCE=snapshot via npm --prefix calendar-next-app run build:only passed. Source CSS SHA-256 b0ad61704eb31c4d60a2db6f5ba30710a7a9cd8c44deb26b44583c7707d579cb.
+- Playwright Chromium via node --input-type=module verified unchanged Art filter fill and a visible hover edge in light and dark mode, plus stable selected fill.
+
+## 2026-12-18 — Tech Party search in Docker preview
+
+- Playwright Chromium via `node --input-type=module` passed. Searching for “tech party” at `http://127.0.0.1:8877/calendar-next/` displayed Tech Party Tuesday after refreshing the Baltimore preview snapshot. App SHA-256 `eb0f82c1358f377311e0d68eb5931527431a5d48f0ab251d728d1d5d878d2b65`. Source feed SHA-256 `80994b6d44080ea21fa71e171623e4492a61787a5212b3a873730c0bf7ebd651`. Preview feed SHA-256 `eb9ecac7a91f2d2bd8a714c52fc9c3f61d373d143873bdb56d4e91412bc31b41`.
+
+## 2026-12-18 — Docker calendar mounted feeds
+
+Tested file fingerprint: 08cf9a627ac843a41f957d5b8ed9e0433f07a40f2f1f198955a3148ab6dcdbe0.
+
+- VITE_BASE=/calendar-next/ VITE_DATA_SOURCE=local npm --prefix calendar-next-app run build -- --outDir /tmp/codecollective-mounted.kVjEAH passed, including TypeScript.
+- npm --prefix calendar-next-app test -- src/data/fetchEvents.test.ts passed, 11 tests.
+- Playwright Chromium via node --input-type=module verified the Docker app fetched the mounted Baltimore feed with Cache-Control: no-store, returned Art and Music tags, and displayed Tech Party Tuesday when searched.
+
+## 2026-12-18 — run.py selects mounted calendar feeds
+
+Tested file fingerprint: 435dbfa067486d85f24bbcbbe85250ef017cb2678ae7212cc99644edf4987594.
+
+- VITE_BASE=/calendar-next/ npm --prefix calendar-next-app run build -- --outDir /tmp/codecollective-runpy.mNQvoi passed, including TypeScript.
+- npm --prefix calendar-next-app test -- src/data/fetchEvents.test.ts passed, 11 tests.
+- Playwright Chromium via node --input-type=module verified that the standard build selected the mounted feed on the Docker site and found Tech Party Tuesday.
+
+## 2026-12-18 — Maryland calendar scraper placeholders
+
+- python3 -m pytest -q tests/test_scrape_web_events.py failed during collection on an I/O error in the parent workspace. The retry with --rootdir=. --confcutdir=. passed all 15 tests. Tested source and fixture fingerprint 7a30566550dd4b9e15e052f598bebd4647061902a13fcfe7693333677f727f49.
+- curl -fsS http://localhost:8877/api/calendar/baltimore verified the mounted Docker feed has no Maryland placeholder rows and still includes Tech Party Tuesday. Baltimore feed SHA-256 c907000e3ff4840f89ff4c8556656a9f5ef6160dfdec0b481cb950f295990c6f.
+
+## 2026-12-18 — Baltimore local preview recovery
+
+- After restarting the existing `codecollective-website` container, `curl --retry 4 --retry-connrefused --max-time 15 -fsS http://127.0.0.1:8877/api/calendar/baltimore` succeeded and returned 1,703 rows. Response SHA-256 `4bc3a9301249f8b690b811ef6b71fc6d6a3b0aa89731cbb1692d904c9c4493c8`.
+- Chromium smoke check via `node --input-type=module` passed. Verified the local feed returned HTTP 200 and the Baltimore events heading rendered without the feed error. Served build index SHA-256 `90a51005ce8fecf6679c2a00f127ef3b4e05e9acabe5486fb2d8718f1455da01`. Server script SHA-256 `dd91d4eabb9d2fa0361c2a01787e99f82584affce63c793886651143a1544a11`.
+
+## 2026-12-18 — Filtered Calendar Next subscriptions
+
+- Content fingerprint `876fe7f8edd6495cf7b292964780e7b5acc2bad83e305d1c250dc5d039ce786c` covers the served build entry, subscription bundle, Worker, Docker handler and image recipe, targeted tests, dependency lock, and mounted Baltimore event data.
+- `./scripts/build_calendar_next.sh` passed TypeScript and both client and subscription builds.
+- `npm --prefix calendar-next-app test -- src/data/subscription.test.ts src/data/calendarLinks.test.ts` passed all 21 tests, including combined filters and a new matching event appearing on refresh.
+- `node_modules/.bin/esbuild cloudflare/worker.js --bundle --format=esm --platform=browser --outfile=/tmp/codecollective-subscription-worker.mjs` passed.
+- Chromium and the bundled Worker smoke check via `node --input-type=module` passed. Selecting Technology then Subscribe produced an ICS feed of 155 events from the live-mounted Docker data. The Worker returned the same event count with that data. Verified the calendar links, missing-filter rejection, the Worker HEAD response, and the all-city link after clearing filters.
+
+## 2026-12-18 — Government and Politics classification
+
+- Tested content fingerprint `be483a5ad2ca03c4a676655ef72f233f344aa42895a4e4297259cdac18407c6f` covers the classifier, generation and Docker entrypoints, classification and subscription test files, built calendar entry, and Baltimore feed.
+- `python3 -m pytest -q tests/test_calendar_classification.py` failed during collection on an I/O error in the parent workspace. Ran with `-c /dev/null --rootdir=. --confcutdir=.` to scope collection. Two intermediate runs each had 6 passes and one fixture failure. Corrected the venue fixture schema and the expected existing Technology tag. Final scoped run passed all 7 tests.
+- `./scripts/build_calendar_next.sh` initially failed on a partial RawEvent fixture in the subscription test. After completing the fixture, the build passed, and `npm --prefix calendar-next-app test -- src/data/subscription.test.ts` passed both tests.
+- Mounted Docker feed and Chromium check via `node --input-type=module` passed. Baltimore had 117 Government and 15 Politics events with zero overlap. A Politics subscription included Tech Party and excluded the Harford County Government calendar.
+
+## 2026-12-18 — Baltimore party calendar sources
+
+- Fingerprint `4643c5bfa48079c4f53715303037a07f8bfc28af8afbc52dd8f9105e5d2e6931` covers the scraper, source config, generation and classification code, regression test, and refreshed Baltimore JSON.
+- Targeted live scrape through `python3 -u -` using the normal `fetch_all_sources` and classification entrypoints succeeded. Maryland Democratic Party returned 12 dates, Working Families Party returned one nationwide online event, and Baltimore County Republican Party returned zero upcoming events. The imported rows had Politics and no Government tag.
+- `python3 -m pytest -q -c /dev/null --rootdir=. --confcutdir=. tests/test_scrape_mobilize.py` passed.
+- Chromium and Docker API check via `node --input-type=module` passed. Baltimore served all 13 records and the Politics iCalendar subscription included them.
+
+## 2026-12-18 — Mixers Thursday karaoke
+
+- Content fingerprint `33efbc5212bfb4678b2bcac4c7fe2b7c998c5da326b8bf901602a312a11014a3` covers recurrence expansion, tests, manual seeds, and the mounted Baltimore feed.
+- `python3 -m pytest -q -c /dev/null --rootdir=. --confcutdir=. tests/test_calendar_dedupe.py` passed both tests. A focused expansion check via `python3 -` verified 52 Thursday dates at 9 p.m., including the change from UTC-05:00 to UTC-04:00 in March.
+- The initial Chromium locator timed out because its exact text omitted the recurrence label. A browser diagnostic showed the visible occurrences. Chromium and Docker API smoke check via `node --input-type=module` with the corrected locator passed. All 52 entries carry Music and Play tags and the event renders in Calendar Next search.
+
+## 2026-12-18 — Agenda event borders
+
+- `./scripts/build_calendar_next.sh` passed. Tested content fingerprint `1106bc94ce8e7084eca3ed9878793e23ee4ae2a774843b9a6d8dba2da432a6ca` covers the served entry, Agenda code, Month grid, and color tokens.
+- Chromium via `node --input-type=module` passed against the bind-mounted Docker preview at 1440px and 390px. Checked all four borders against the Month view's Play color, observed varied unfiltered borders, and verified no horizontal overflow. A follow-up explicitly enabled the app's dark theme and verified Month and Agenda color parity there.
+
+## 2026-12-18 — Leon’s of Baltimore events
+
+- Tested data and code fingerprint `d8aaf58e5192db41fb3068e2431f115aace6766bb62d642045d25cbe47aabae2` covers the manual seeds, refreshed Baltimore feed, recurrence and classification code, and browser build entry.
+- Targeted generation via `python3 -` and a `curl -fsS http://127.0.0.1:8877/api/calendar/baltimore` feed check passed. Verified six listings across 263 unique dates, the March daylight-saving change, and a single Season 19 premiere showing.
+- Chromium via `node --input-type=module` verified that the mounted Calendar Next preview renders all six listings in the Leon’s search.
+
+## 2026-12-18 — Agenda hover tint
+
+- `./scripts/build_calendar_next.sh` passed. Tested content fingerprint `7ec83b95fe3c16184778f3d6f733b68de5133d25fc5504b830cbc26697fc6107` covers the served entry, hover styles, and Agenda event code.
+- Chromium via `node --input-type=module` passed in light and dark themes against the Docker preview. Verified hover uses a 12% mix of the current event border color with the page background and retains the outline. Checked both per-event colors and the single-category filter override.
+
+## 2026-12-18 — Maslow needs TF-IDF
+
+- Tested content fingerprint `c6ebeaaeccb151a47812431831c456ccdca15bc695c5d21a39b4da69bab88b2b` covers the browser and subscription builds, Maslow profiles and classifier, filters and regression tests, and mounted Baltimore data.
+- `npm --prefix calendar-next-app test -- src/data/filters.test.ts src/data/subscription.test.ts` passed the three subscription tests. The initial filter run failed on a fixture using `survival-health` instead of the existing `survival-and-health` slug. Correcting the fixture and running `npm --prefix calendar-next-app test -- src/data/filters.test.ts` passed all 32 filter tests.
+- `./scripts/build_calendar_next.sh` passed; `node_modules/.bin/esbuild cloudflare/worker.js --bundle --format=esm --platform=browser --outfile=/tmp/codecollective-maslow-worker.mjs` also passed.
+- Chromium and Worker smoke check via `node --input-type=module` verified 54 matching events for Baltimore’s Food need across Agenda, the mounted Docker ICS endpoint, and the bundled Worker. A simultaneous Community Sectors URL parameter did not constrain the Maslow lens.
+
+## 2026-12-18 — Calendar Next recovery after a preview rebuild
+
+- Initial Docker and Chromium checks via `curl -fsS` and `node --input-type=module` verified that the feed and fresh Finance deep link loaded. Docker logs recorded an older event-details module returning HTTP 404 while the feed returned HTTP 200.
+- `./scripts/build_calendar_next.sh` passed. Tested fingerprint `cce464dc00132cae3524d8cf9df015a6c1a5de747c02090082fecc93b4439e16` covers the served entry, retry behavior, and Baltimore feed.
+- Chromium fault-injection check via `node --input-type=module` verified that a 404 on the first event-details request showed Try again, then a retry reloaded the page and opened the original deep-linked event. The first assertion matched the title in several dialog elements. The refined heading assertion passed.
+
+## 2026-12-18 — Baltimore calendar gap review
+
+- Tested content fingerprint `288d2d313f7eacbfc45f3c93c08112e7e4502ed19f169513157483b526f1bb84` covers the Baltimore config, manual entries, mounted feed, generation and recurrence code, and browser build entry.
+- Two targeted live probes through `fetch_all_sources` via `python3 -u` found events from 2640 Space, Baltimore French Language Meetup, Manor Mill, and Loud Communications. Our House, Meander Art Bar, Matthew Williams, and Charm City Riichi Eventbrite probes returned no upcoming events.
+- Targeted generation via `python3` added 21 scraper results and eight manual listings expanding to 264 occurrences.
+- Chromium and mounted API via `node --input-type=module` passed. Verified organizer listings, unique manual occurrence IDs, and Charm City Riichi events at both venues.
+
+## 2026-12-18 — Calendar Next navbar divider
+
+- `./scripts/build_calendar_next.sh` passed. Content fingerprint `6f45f921c18d762d38a9c9003c061c5a0d823c6ac4663d51cbd0b0214408515d` covers the served entry, Calendar Next styles and layout hook, and shared navbar stylesheet.
+- Chromium via `node --input-type=module` passed at widths 390, 1158, and 1440px. Verified the divider was absent and the two sticky bars touched before and after scrolling. The homepage kept its original divider.
+
+## 2026-12-18 — Filters dropdown
+
+- `./scripts/build_calendar_next.sh` initially caught a missing ZIP lookup block during the component conversion. Restored the existing lookup logic and rebuilt successfully. Content fingerprint `12caf2105aad2be8782303577edf7e2265028ca94e14e206db5a95db259841e9` covers the served entry, app, toolbar, and dropdown code.
+- Chromium via `node --input-type=module` passed at 390px and 1440px. Verified nonmodal anchoring within the viewport, expandable filter sections, draft application and persistence, and dismissal by Escape and outside click. Reviewed both viewport captures.

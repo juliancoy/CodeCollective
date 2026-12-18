@@ -29,7 +29,7 @@ function RowList({
   onHover,
 }: RowListProps & { events: DaySectionModel['events'] }) {
   return (
-    <ul className="m-0 list-none p-0">
+    <ul className="m-0 flex list-none flex-col gap-2 px-0 py-1">
       {events.map((e) => (
         <EventRow
           key={e.key}

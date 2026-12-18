@@ -22,9 +22,9 @@ import {
 } from '../components/States/States';
 import { StatusChip, dataStatus } from '../components/States/StatusChip';
 import { getCity } from '../data/cities';
-import { invalidateEvents } from '../data/fetchEvents';
 import { buildPredicates, type FilterState } from '../data/filters';
 import { isSectorId } from '../data/sectors';
+import { LENSES } from '../data/lenses';
 import type { DatePreset, SectorId } from '../data/types';
 import { useChromeHeight, useDarkTheme, useMediaQuery } from './layoutHooks';
 import { useCalendar } from './useCalendar';
@@ -33,8 +33,8 @@ import { useCalendar } from './useCalendar';
 const EventSheet = lazy(() =>
   import('../components/EventSheet/EventSheet').then((m) => ({ default: m.EventSheet })),
 );
-const FiltersSheet = lazy(() =>
-  import('../components/FiltersSheet/FiltersSheet').then((m) => ({ default: m.FiltersSheet })),
+const FiltersDropdown = lazy(() =>
+  import('../components/FiltersDropdown/FiltersDropdown').then((m) => ({ default: m.FiltersDropdown })),
 );
 const SubscribePopover = lazy(() =>
   import('../components/SubscribePopover/SubscribePopover').then((m) => ({
@@ -48,7 +48,7 @@ const PhoneMap = lazy(() => import('../components/MapPanel/MapPanel'));
 
 /* ---------------- error boundary ---------------- */
 
-type BoundaryProps = { children: ReactNode; fallback: (retry: () => void) => ReactNode };
+type BoundaryProps = { children: ReactNode; fallback: ReactNode };
 
 class Boundary extends Component<BoundaryProps, { failed: boolean }> {
   state = { failed: false };
@@ -58,7 +58,7 @@ class Boundary extends Component<BoundaryProps, { failed: boolean }> {
   }
 
   render() {
-    if (this.state.failed) return this.props.fallback(() => this.setState({ failed: false }));
+    if (this.state.failed) return this.props.fallback;
     return this.props.children;
   }
 }
@@ -190,7 +190,7 @@ function Calendar() {
         tz: cal.tz,
         todayKey: cal.todayKey,
         todayWeekday: cal.todayWeekday,
-      });
+      }, cal.events);
       const searchKeys =
         draft.query.trim() === '' ? null : new Set(derived.filtered.map((e) => e.key));
       let n = 0;
@@ -228,9 +228,11 @@ function Calendar() {
     url.filters.lens === 'community_sectors' ? url.filters.sectors : url.filters.lensCategories;
   const soleSector = railSelected.length === 1 ? railSelected[0] : null;
   const activeSectorColor =
-    soleSector !== undefined && soleSector !== null && isSectorId(soleSector)
-      ? `var(--sector-${soleSector})`
-      : null;
+    url.filters.lens === 'maslow_needs'
+      ? LENSES.maslow_needs.categories.find(category => category.id === soleSector)?.color ?? null
+      : isSectorId(soleSector)
+        ? `var(--sector-${soleSector})`
+        : null;
 
   const pill = (
     <SearchPill
@@ -273,6 +275,7 @@ function Calendar() {
         days={derived.days}
         tz={cal.tz}
         todayKey={cal.todayKey}
+        sectorColor={activeSectorColor}
         selectedKey={url.eventKey ?? hoveredKey}
         flashKey={flashKey}
         onOpen={onOpen}
@@ -292,7 +295,20 @@ function Calendar() {
         lens={url.filters.lens}
         selected={railSelected}
         onSelect={onSelectSector}
-        onOpenFilters={() => setFiltersOpen(true)}
+        filtersOpen={filtersOpen}
+        onFiltersOpenChange={setFiltersOpen}
+        filtersPanel={filtersOpen && (
+          <Suspense fallback={null}>
+            <FiltersDropdown
+              current={url.filters}
+              sectorCounts={derived.sectorCounts}
+              localityCounts={derived.localityCounts}
+              countFor={countFor}
+              onApply={actions.applyFilters}
+              showWherePanel={!railVisible}
+            />
+          </Suspense>
+        )}
         filterCount={cal.filtersActive}
         view={url.view}
         onView={actions.setView}
@@ -412,25 +428,14 @@ function Calendar() {
             onToast={showToast}
           />
         )}
-        {filtersOpen && (
-          <FiltersSheet
-            open={filtersOpen}
-            onOpenChange={setFiltersOpen}
-            current={url.filters}
-            sectorCounts={derived.sectorCounts}
-            localityCounts={derived.localityCounts}
-            countFor={countFor}
-            onApply={(next) => actions.applyFilters(next)}
-            isPhone={isPhone}
-            showWherePanel={!railVisible}
-          />
-        )}
         {subscribeOpen && (
           <SubscribePopover
             open={subscribeOpen}
             onOpenChange={setSubscribeOpen}
             city={url.city}
             cityLabel={cal.cityLabel}
+            filters={url.filters}
+            tz={cal.tz}
           />
         )}
       </Suspense>
@@ -458,15 +463,7 @@ export function App() {
         Skip to events
       </a>
       <Boundary
-        fallback={(retry) => (
-          <ErrorState
-            city={cityLabel}
-            onRetry={() => {
-              invalidateEvents();
-              retry();
-            }}
-          />
-        )}
+        fallback={<ErrorState city={cityLabel} onRetry={() => window.location.reload()} />}
       >
         <Suspense fallback={<LoadingShell cityLabel={cityLabel} />}>
           <Calendar />

@@ -1,4 +1,5 @@
 import {
+  Brush,
   CircleDashed,
   Coins,
   Cpu,
@@ -9,6 +10,7 @@ import {
   LayoutGrid,
   Leaf,
   Megaphone,
+  Music2,
   Palette,
   Rocket,
   Sun,
@@ -32,6 +34,8 @@ const ICONS: Record<SectorId | 'all', typeof Cpu> = {
   finance: Coins,
   health: HeartPulse,
   environment: Leaf,
+  art: Brush,
+  music: Music2,
   culture: Palette,
   government: Landmark,
   politics: Megaphone,

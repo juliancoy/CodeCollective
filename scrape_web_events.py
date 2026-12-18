@@ -248,7 +248,8 @@ def _extract_simple_dated_events(soup: BeautifulSoup, source_url: str) -> List[D
                 break
             if normalized in {
                 "view details", "read more", "learn more", "more information",
-                "buy tickets", "get tickets",
+                "buy tickets", "get tickets", "start date and time",
+                "there were no events found matching your search criteria. please search again.",
             }:
                 break
             if normalized in skip_titles or normalized.isdigit():

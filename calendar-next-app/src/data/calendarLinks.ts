@@ -74,15 +74,9 @@ function escapeIcs(v: string): string {
     .replace(/\r\n|\r|\n/g, '\\n');
 }
 
-/** A single-event .ics file body, CRLF-delimited per RFC 5545. */
-export function buildIcs(ev: CalEvent, now: Date = new Date()): string {
+function eventIcsLines(ev: CalEvent, now: Date): string[] {
   const end = effectiveEnd(ev);
-  const lines: string[] = [
-    'BEGIN:VCALENDAR',
-    'VERSION:2.0',
-    'PRODID:-//Code Collective//Calendar//EN',
-    'CALSCALE:GREGORIAN',
-    'METHOD:PUBLISH',
+  const lines = [
     'BEGIN:VEVENT',
     `UID:${ev.key}@codecollective.us`,
     `DTSTAMP:${toUtcStamp(now)}`,
@@ -103,9 +97,24 @@ export function buildIcs(ev: CalEvent, now: Date = new Date()): string {
   if (ev.url) lines.push(fold(`URL:${ev.url}`));
   if (ev.cancelled) lines.push('STATUS:CANCELLED');
   lines.push(`ORGANIZER;CN=${escapeIcs(ev.orgName)}:MAILTO:noreply@codecollective.us`);
-  lines.push('END:VEVENT', 'END:VCALENDAR');
+  lines.push('END:VEVENT');
+  return lines;
+}
 
-  return lines.join('\r\n') + '\r\n';
+/** A refreshable calendar feed, also used for single-event downloads. */
+export function buildIcsCalendar(events: readonly CalEvent[], now = new Date()): string {
+  const header = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Code Collective//Calendar//EN',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+  ];
+  return [...header, ...events.flatMap(event => eventIcsLines(event, now)), 'END:VCALENDAR', ''].join('\r\n');
+}
+
+export function buildIcs(ev: CalEvent, now = new Date()): string {
+  return buildIcsCalendar([ev], now);
 }
 
 /** A filesystem-safe filename for the download. */

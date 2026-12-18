@@ -61,7 +61,7 @@ export function derive(
   state: FilterState,
   ctx: PipelineContext,
 ): Derived {
-  const p = buildPredicates(state, ctx);
+  const p = buildPredicates(state, ctx, events);
   const searchOf = (e: CalEvent) => ctx.searchKeys === null || ctx.searchKeys.has(e.key);
 
   // Everything except sectors, for the sector counts.
@@ -133,7 +133,7 @@ function countWith(
   patch: Partial<FilterState>,
 ): number {
   const next = { ...state, ...patch };
-  const p = buildPredicates(next, ctx);
+  const p = buildPredicates(next, ctx, events);
   const searchOf = (e: CalEvent) =>
     next.query.trim() === '' || ctx.searchKeys === null || ctx.searchKeys.has(e.key);
   let n = 0;

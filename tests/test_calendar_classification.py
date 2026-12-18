@@ -31,3 +31,47 @@ def test_existing_tags_are_preserved_and_classification_is_idempotent():
 def test_schema_preserves_multiple_organizers_for_classification():
     event = _normalize_event_schema({'@type': 'Event', 'name': 'Social', 'startDate': '2027-01-01', 'organizer': [{'name': 'National Society of Black Engineers'}, {'name': 'Library'}]}, 'https://example.org')
     assert 'Technology' in classify_event(event)
+
+
+def test_art_and_music_are_classified_from_titles_and_descriptions():
+    exhibition = {'name': 'Gallery Opening', 'tags': ['Culture']}
+    concert = {'name': 'Friday Jazz Concert'}
+    crossover = {'name': 'First Friday', 'description': 'Try pottery and printmaking, then enjoy live music and a DJ set.'}
+    unrelated = {'name': 'Startup Networking', 'description': 'Refreshments and background music.'}
+
+    enrich_event_tags_by_content([exhibition, concert, crossover, unrelated])
+
+    assert exhibition['tags'] == ['Culture', 'Art']
+    assert concert['tags'] == ['Music']
+    assert crossover['tags'] == ['Art', 'Music']
+    assert not unrelated.get('tags')
+
+
+def test_government_hosts_take_precedence_and_keep_other_labels():
+    events = [
+        {'name': 'Housing Hearing', 'orgName': 'Baltimore City Council', 'tags': ['Politics', 'Community']},
+        {'name': 'Democratic Party Forum', 'source_url': 'https://example.gov/calendar', 'tags': ['Politics']},
+        {'name': 'Budget Meeting', 'organizer': {'name': 'Public Works', 'url': 'https://example.gov/public-works'}},
+        {'name': 'Parks Open House', 'tags': ['MarylandGov', 'Politics']},
+    ]
+    enrich_event_tags_by_content(events)
+    assert [event['tags'] for event in events] == [
+        ['Community', 'Government'], ['Government'], ['Government'], ['MarylandGov', 'Government'],
+    ]
+
+
+def test_party_affiliation_and_nonpartisan_civic_events():
+    events = [
+        {'name': 'Mellon Forward Party Open House'},
+        {'name': 'Community Picnic', 'organizers': [{'name': 'Baltimore Democratic Socialists of America'}]},
+        {'name': 'Tech Party Tuesday', 'tags': ['Tech Community']},
+        {'name': 'Volunteer Orientation', 'description': 'Hosted by the Green Party.'},
+        {'name': 'Civic Tech Meetup', 'tags': ['Politics', 'Civic Tech', 'Policy']},
+        {'name': 'Public Policy Panel', 'description': 'Speakers will discuss a Green Party proposal.'},
+        {'name': 'Community Forum', 'location': {'name': 'City of Baltimore Town Hall'}},
+    ]
+    enrich_event_tags_by_content(events)
+    assert [event.get('tags', []) for event in events] == [
+        ['Politics'], ['Politics'], ['Tech Community', 'Politics'], ['Politics'],
+        ['Civic Tech', 'Policy', 'Technology'], [], [],
+    ]

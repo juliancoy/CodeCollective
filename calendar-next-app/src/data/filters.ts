@@ -1,4 +1,5 @@
 import { LENSES, lensCategoriesForTags } from './lenses';
+import { maslowCategories } from './maslow';
 import {
   TIME_OF_DAY_WINDOW,
   addDaysToKey,
@@ -155,7 +156,11 @@ export type PredicateContext = {
 
 const PASS = () => true;
 
-export function buildPredicates(state: FilterState, ctx: PredicateContext): Predicates {
+export function buildPredicates(
+  state: FilterState,
+  ctx: PredicateContext,
+  events: readonly CalEvent[] = [],
+): Predicates {
   const { tz } = ctx;
 
   const range = resolveDateRange(state, ctx.todayKey, ctx.todayWeekday);
@@ -194,16 +199,19 @@ export function buildPredicates(state: FilterState, ctx: PredicateContext): Pred
         return true;
       };
 
-  const lens = LENSES[state.lens];
-  const usingLensCategories = state.lens !== 'community_sectors' && state.lensCategories.length > 0;
-  const sectorSet = new Set(state.sectors);
-  const lensSet = new Set(state.lensCategories);
-
-  const sector: Predicates['sector'] = usingLensCategories
-    ? (e) => lensCategoriesForTags(lens, e.tags).some((c) => lensSet.has(c))
-    : sectorSet.size === 0
-      ? PASS
-      : (e) => e.sectors.some((s) => sectorSet.has(s));
+  let sector: Predicates['sector'] = PASS;
+  if (state.lens === 'community_sectors' && state.sectors.length > 0) {
+    const sectorSet = new Set(state.sectors);
+    sector = e => e.sectors.some(id => sectorSet.has(id));
+  } else if (state.lens !== 'community_sectors' && state.lensCategories.length > 0) {
+    const lensSet = new Set(state.lensCategories);
+    if (state.lens === 'maslow_needs') {
+      const categories = maslowCategories(events);
+      sector = e => categories.get(e.key)?.some(id => lensSet.has(id)) ?? false;
+    } else {
+      sector = e => lensCategoriesForTags(LENSES.tech_only, e.tags).some(id => lensSet.has(id));
+    }
+  }
 
   const origin = state.nearCoords;
   const distance: Predicates['distance'] =

@@ -196,6 +196,18 @@ def test_text_fallback_does_not_cross_into_next_dated_entry():
     ]
 
 
+def test_dated_text_rejects_calendar_empty_messages_and_table_headers():
+    soup = BeautifulSoup(
+        "<p>December 18, 2026</p>"
+        "<p>There were no events found matching your search criteria. Please search again.</p>"
+        "<p>December 19, 2026</p><th>Start Date and Time</th><p>Event Name</p>"
+        "<p>December 20, 2026</p><h2>Community Workshop</h2>",
+        "html.parser",
+    )
+    events = scrape_web_events._extract_simple_dated_events(soup, "https://example.org")
+    assert [event["name"] for event in events] == ["Community Workshop"]
+
+
 def test_structured_events_prevent_spurious_text_fallback_duplicates():
     payload = {"@type": "Event", "name": "Community Workshop", "startDate": "2027-05-23T10:00:00-04:00"}
     soup = BeautifulSoup(

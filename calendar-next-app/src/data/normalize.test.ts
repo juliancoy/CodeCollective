@@ -236,6 +236,13 @@ describe('sectors', () => {
     expect(ev.primarySector).toBe('technology');
   });
 
+  it('maps Art and Music tags and their aliases to separate sectors', () => {
+    expect(normalizeEvent(raw({ tags: ['Music', 'Art', 'Community'] }), opts)!.sectors)
+      .toEqual(['art', 'music', 'culture']);
+    expect(normalizeEvent(raw({ tags: ['Visual Arts', 'Live Music'] }), opts)!.sectors)
+      .toEqual(['art', 'music']);
+  });
+
   it('falls back to other when no tag matches', () => {
     const ev = normalizeEvent(raw({ tags: ['Food', 'Clothing'] }), opts)!;
     expect(ev.sectors).toEqual(['other']);

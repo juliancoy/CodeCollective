@@ -49,6 +49,8 @@ export type SectorId =
   | 'health'
   | 'politics'
   | 'government'
+  | 'art'
+  | 'music'
   | 'culture'
   | 'faith'
   | 'environment'

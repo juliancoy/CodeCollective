@@ -1,3 +1,5 @@
+import { Popover } from '@base-ui/react/popover';
+import type { ReactNode } from 'react';
 import { SlidersHorizontal } from 'lucide-react';
 import { SectorRail } from '../SectorRail/SectorRail';
 import type { LensId } from '../../data/types';
@@ -6,7 +8,9 @@ export type ControlBarProps = {
   lens: LensId;
   selected: string[];
   onSelect: (id: string | null) => void;
-  onOpenFilters: () => void;
+  filtersOpen: boolean;
+  onFiltersOpenChange: (open: boolean) => void;
+  filtersPanel: ReactNode;
   filterCount: number;
   view: 'agenda' | 'month';
   onView: (view: 'agenda' | 'month') => void;
@@ -25,7 +29,9 @@ export function ControlBar({
   lens,
   selected,
   onSelect,
-  onOpenFilters,
+  filtersOpen,
+  onFiltersOpenChange,
+  filtersPanel,
   filterCount,
   view,
   onView,
@@ -56,30 +62,32 @@ export function ControlBar({
         />
 
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-          <button
-            type="button"
-            onClick={onOpenFilters}
-            aria-label={filterCount > 0 ? `Filters, ${filterCount} active` : 'Filters'}
-            className="calendar-control t-meta flex items-center justify-center gap-2 rounded-[var(--r-pill)] border px-3"
-            style={{
-              borderColor: 'var(--control-edge)',
-              color: 'var(--ink)',
-              minWidth: 44,
-              minHeight: 40,
-            }}
-          >
-            <SlidersHorizontal size={16} strokeWidth={1.5} aria-hidden />
-            <span className="hidden sm:inline">Filters</span>
-            {filterCount > 0 && (
-              <span
-                aria-hidden
-                className="t-caption tnum flex h-5 min-w-5 items-center justify-center rounded-full px-1"
-                style={{ background: 'var(--brand)', color: 'var(--brand-ink)' }}
-              >
-                {filterCount}
-              </span>
-            )}
-          </button>
+          <Popover.Root open={filtersOpen} onOpenChange={onFiltersOpenChange} modal={false}>
+            <Popover.Trigger
+              type="button"
+              aria-label={filterCount > 0 ? `Filters, ${filterCount} active` : 'Filters'}
+              className="calendar-control t-meta flex items-center justify-center gap-2 rounded-[var(--r-pill)] border px-3"
+              style={{
+                borderColor: 'var(--control-edge)',
+                color: 'var(--ink)',
+                minWidth: 44,
+                minHeight: 40,
+              }}
+            >
+              <SlidersHorizontal size={16} strokeWidth={1.5} aria-hidden />
+              <span className="hidden sm:inline">Filters</span>
+              {filterCount > 0 && (
+                <span
+                  aria-hidden
+                  className="t-caption tnum flex h-5 min-w-5 items-center justify-center rounded-full px-1"
+                  style={{ background: 'var(--brand)', color: 'var(--brand-ink)' }}
+                >
+                  {filterCount}
+                </span>
+              )}
+            </Popover.Trigger>
+            {filtersPanel}
+          </Popover.Root>
 
           {!isPhone && (
             <>

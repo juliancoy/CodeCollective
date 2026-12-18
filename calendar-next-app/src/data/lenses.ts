@@ -12,7 +12,7 @@ import type { LensId } from './types';
 type RawLens = {
   id: string;
   label: string;
-  categories: Array<{ label: string; color: string; text_color: string; matches: string[] }>;
+  categories: Array<{ label: string; color: string; text_color: string; matches?: string[] }>;
 };
 
 export type LensCategory = {
@@ -37,7 +37,7 @@ function toLens(raw: RawLens): Lens {
       id: slugifyTag(c.label),
       label: c.label,
       color: c.color,
-      slugs: new Set(c.matches.map(slugifyTag)),
+      slugs: new Set(c.matches?.map(slugifyTag)),
     })),
   };
 }

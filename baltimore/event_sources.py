@@ -2,6 +2,30 @@ from city_source_taxonomy import apply_city_source_taxonomy
 from urllib.parse import urlparse
 
 sources = [
+    {
+        "name": "2640 Space",
+        "url": "https://www.2640space.net/events",
+        "source_kind": "web_events_page",
+        "tags": ["Culture"],
+    },
+    {
+        "name": "Baltimore French Language Meetup",
+        "url": "https://www.meetup.com/french-171/",
+        "source_kind": "meetup",
+        "tags": ["Education", "Culture"],
+    },
+    {
+        "name": "Manor Mill",
+        "url": "https://www.manor-mill.com/music",
+        "source_kind": "web_events_page",
+        "tags": ["Music"],
+    },
+    {
+        "name": "Loud Communications",
+        "url": "https://www.loud-communications.com/brewtunes",
+        "source_kind": "web_events_page",
+        "tags": ["Music"],
+    },
     # Event announcements received at julian@codecollective.us. Prefer the
     # organizer's complete calendar so later events arrive automatically.
     {
@@ -321,6 +345,29 @@ sources = [
         "name": "Cyber STEAM Global Innovation Alliance",
         "url": "https://www.meetup.com/cyber-steam-global-innovation-alliance/",
         "tags": ["Tech Skills", "Cybersecurity"],
+    },
+    {
+        "name": "Maryland Democratic Party",
+        "url": "https://www.mobilize.us/mddems/",
+        "source_kind": "mobilize",
+        "organization_id": 948,
+        "state": "MD",
+        "tags": ["Politics"],
+    },
+    {
+        "name": "Baltimore County Republican Party",
+        "url": "https://baltimorecountygop.org/events/",
+        "feed_url": "https://baltimorecountygop.org/wp-json/tribe/events/v1/events",
+        "source_kind": "tribe_events",
+        "tags": ["Politics"],
+    },
+    {
+        "name": "Working Families Party",
+        "url": "https://www.mobilize.us/workingfamilies/",
+        "source_kind": "mobilize",
+        "organization_id": 1391,
+        "state": "MD",
+        "tags": ["Politics"],
     },
     {
         "name": "Maryland Forward Party",
@@ -997,42 +1044,42 @@ sources = [
         "name": "Maryland Department of the Environment Events",
         "url": "https://www.doit.state.md.us/ActiveDataCalendar/RSSSyndicator.aspx?category=76-0&location=&type=N&binary=Y",
         "source_kind": "active_data_calendar_rss",
-        "tags": ["Government", "MarylandGov", "Politics", "Environment", "Water", "Purpose"],
+        "tags": ["Government", "MarylandGov", "Environment", "Water", "Purpose"],
     },
     {
         "name": "Maryland Department of Natural Resources Events",
         "url": "https://dnr.maryland.gov/Pages/default.aspx",
-        "tags": ["Government", "MarylandGov", "Politics", "Environment", "Water", "Community"],
+        "tags": ["Government", "MarylandGov", "Environment", "Water", "Community"],
     },
     {
         "name": "Maryland Department of Planning Events",
         "url": "https://planning.maryland.gov/Pages/default.aspx",
-        "tags": ["Government", "MarylandGov", "Politics", "Economic Development", "Infrastructure", "Purpose"],
+        "tags": ["Government", "MarylandGov", "Economic Development", "Infrastructure", "Purpose"],
     },
     {
         "name": "Maryland Department of Housing and Community Development Events",
         "url": "https://dhcd.maryland.gov/Pages/default.aspx",
-        "tags": ["Government", "MarylandGov", "Politics", "Shelter", "Community", "Safety"],
+        "tags": ["Government", "MarylandGov", "Shelter", "Community", "Safety"],
     },
     {
         "name": "Maryland Commission on Civil Rights Events",
         "url": "https://mccr.maryland.gov/Pages/Events.aspx",
-        "tags": ["Government", "MarylandGov", "Politics", "Community Organizing", "Belonging", "Purpose"],
+        "tags": ["Government", "MarylandGov", "Community Organizing", "Belonging", "Purpose"],
     },
     {
         "name": "Maryland Active Data Calendar",
         "url": "https://www.doit.state.md.us/ActiveDataCalendar/CalendarNOW.aspx",
-        "tags": ["Government", "MarylandGov", "Politics", "Community", "Purpose"],
+        "tags": ["Government", "MarylandGov", "Community", "Purpose"],
     },
     {
         "name": "Baltimore City Council Legislative Calendar",
         "url": "https://baltimore.legistar.com/Calendar.aspx",
-        "tags": ["Government", "MarylandGov", "Politics", "Community", "Purpose"],
+        "tags": ["Government", "MarylandGov", "Community", "Purpose"],
     },
     {
         "name": "Harford County Government Calendar",
         "url": "https://www.harfordcountymd.gov/calendar.aspx",
-        "tags": ["Government", "MarylandGov", "Politics", "Community", "Education", "Purpose"],
+        "tags": ["Government", "MarylandGov", "Community", "Education", "Purpose"],
     },
     {
         "name": "Howard County Government Workforce Events Calendar",
@@ -1047,7 +1094,7 @@ sources = [
     {
         "name": "Prince George's Parks Events",
         "url": "https://www.pgparks.com/events",
-        "tags": ["Government", "MarylandGov", "Politics", "Community", "Economic Development", "Purpose"],
+        "tags": ["Government", "MarylandGov", "Community", "Economic Development", "Purpose"],
     },
     {
         "name": "Thread Baltimore Upcoming Events",
@@ -1064,7 +1111,7 @@ sources = [
     {
         "name": "Montgomery County Council Legislative Calendar",
         "url": "https://montgomerycountymd.legistar.com/Calendar.aspx",
-        "tags": ["Government", "MarylandGov", "Politics", "Infrastructure", "Economic Development", "Purpose"],
+        "tags": ["Government", "MarylandGov", "Infrastructure", "Economic Development", "Purpose"],
     },
     {
         "name": "Greater Baltimore Urban League",

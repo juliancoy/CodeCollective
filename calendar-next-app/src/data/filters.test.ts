@@ -223,6 +223,25 @@ describe('sectors', () => {
     expect(p.sector(tagged(['Python', 'Religion']))).toBe(true);
   });
 
+  it('classifies Maslow needs from text independently of tags and sector filters', () => {
+    const start = et('2026-09-26', '10:00');
+    const pantry = ev({ start, title: 'Free Food Pantry', tags: ['Python'] });
+    const concert = ev({ start, title: 'Something unrelated', tags: ['Food'] });
+    const health = ev({ start, title: 'Health Screening and Vaccination', tags: ['Politics'] });
+    const water = ev({ start, title: 'Neighborhood Forum', tags: ['Culture'] });
+    water.descriptionMd = 'Learn about water quality, drinking water and watershed restoration.';
+    const corpus = [pantry, concert, health, water];
+    const matches = (id: string) => {
+      const filter = state({ lens: 'maslow_needs', lensCategories: [id], sectors: ['government'] });
+      return corpus.filter(buildPredicates(filter, ctx, corpus).sector);
+    };
+    expect(matches('food')).toEqual([pantry]);
+    expect(matches('survival-and-health')).toEqual([health]);
+    expect(matches('water')).toEqual([water]);
+    expect(matches('other')).toEqual([concert]);
+    expect(buildPredicates(state({ lens: 'maslow_needs', sectors: ['government'] }), ctx, corpus).sector(pantry)).toBe(true);
+  });
+
   it('switches to lens categories for a non-default lens', () => {
     const p = buildPredicates(
       state({ lens: 'tech_only', lensCategories: ['software-development'] }),

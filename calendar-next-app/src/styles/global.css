@@ -85,8 +85,7 @@
   outline-offset: -2px;
 }
 
-/* Surface controls keep their ink while interaction colors follow the theme.
-   Selected buttons keep a visible edge, even when the pointer is over them. */
+/* Surface controls keep their resting fill on hover. */
 .calendar-control {
   background-color: var(--control-rest, transparent);
 }
@@ -112,7 +111,10 @@ a.calendar-control:active,
 @media (hover: hover) {
   .calendar-control:enabled:hover,
   a.calendar-control:hover {
-    background-color: var(--control-hover, var(--hover-bg));
+    box-shadow: inset 0 0 0 1px var(--control-edge);
+  }
+  .calendar-control:is([aria-pressed='true'], [data-popup-open]):hover {
+    box-shadow: inset 0 0 0 1px var(--brand-on-bg);
   }
 }
 
@@ -428,6 +430,8 @@ span.live-dot.h-2 {
 /* ---------- Row lift, v2 ---------- */
 
 .row-lift {
+  --row-border-color: var(--agenda-sector-color, var(--event-sector-color));
+  border-color: var(--row-border-color);
   transition:
     background-color 160ms ease,
     box-shadow 160ms ease,
@@ -435,13 +439,9 @@ span.live-dot.h-2 {
 }
 @media (hover: hover) {
   .row-lift:hover {
-    background: var(--hover-bg);
+    background-color: color-mix(in srgb, var(--row-border-color) 12%, var(--bg));
     box-shadow: var(--shadow-lift);
     transform: translateY(-1px);
-  }
-  .row-lift.row-selected:hover {
-    background: var(--selected-hover-bg);
-    box-shadow: inset 0 0 0 1px var(--brand-on-bg), var(--shadow-lift);
   }
 }
 .row-selected {
@@ -474,9 +474,7 @@ span.live-dot.h-2 {
   }
 }
 
-/* The grid is a field of 28 quiet cells, so hover is the only thing telling
-   you they are all reachable. It stays a surface change, not a lift: 28 tiles
-   rising under the pointer would be the noisiest thing on the page. */
+/* The month grid signals hover through the cell edge. */
 .month-cell:not([aria-disabled='true']) {
   background-color: var(--bg);
   box-shadow: inset 0 0 0 1px var(--line);
@@ -488,7 +486,6 @@ span.live-dot.h-2 {
 }
 @media (hover: hover) {
   .month-cell:hover:not([aria-disabled='true']) {
-    background-color: var(--hover-bg);
     box-shadow: inset 0 0 0 1px var(--control-edge);
   }
 }
@@ -574,28 +571,27 @@ span.live-dot.h-2 {
   color: var(--ink-2);
 }
 
-/* Code Collective identity: navy navigation and warm selection. */
+[data-site-header] {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 60;
+}
+
+[data-site-header] .navbar {
+  border-bottom: 0;
+}
+
+/* Calendar controls use Code Collective navy and warm selection. */
 .calendar-brand-band {
   isolation: isolate;
   box-shadow: 0 1px 0 rgb(135 206 235 / 0.35);
 }
-.calendar-brand-band > nav a:focus-visible,
-.calendar-wordmark:focus-visible,
-.calendar-brand-band button[aria-label='Subscribe']:focus-visible,
-.calendar-brand-band button[aria-label='Menu']:focus-visible,
-.calendar-brand-band a[href='https://orgportal.cc/']:focus-visible {
+.calendar-brand-band button:focus-visible {
   outline-color: var(--warm);
 }
 @media (hover: hover) {
-  .calendar-view-link:hover,
   .calendar-brand-band button:hover {
     box-shadow: inset 0 0 0 1px var(--sky);
-  }
-  .calendar-view-link[aria-current='page']:hover {
-    box-shadow: inset 0 0 0 1px var(--brand);
-  }
-  .calendar-view-link:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
   }
 }

@@ -1,5 +1,5 @@
 import { Video } from 'lucide-react';
-import { memo } from 'react';
+import { memo, type CSSProperties } from 'react';
 import { SECTOR_LABEL } from '../../data/sectors';
 import { formatShortDay, formatTime } from '../../data/time';
 import type { CalEvent } from '../../data/types';
@@ -80,6 +80,7 @@ export const EventRow = memo(function EventRow({
         aria-describedby={`d-${event.key}`}
         data-event-key={event.key}
         title={event.title}
+        style={{ '--event-sector-color': `var(--sector-${event.primarySector})` } as CSSProperties}
         onClick={(e) => {
           if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
           e.preventDefault();
@@ -89,7 +90,7 @@ export const EventRow = memo(function EventRow({
         onPointerLeave={() => onHover(null)}
         onFocus={() => onHover(event.key)}
         onBlur={() => onHover(null)}
-        className={`row-lift focus-inset grid grid-cols-[72px_1fr_44px] items-start gap-3 rounded-[var(--r-card)] px-3 py-[14px] ${
+        className={`row-lift focus-inset grid grid-cols-[72px_1fr_44px] items-start gap-3 rounded-[var(--r-card)] border px-3 py-[14px] ${
           flash ? 'row-flash' : ''
         } ${selected ? 'row-selected' : ''}`}
       >

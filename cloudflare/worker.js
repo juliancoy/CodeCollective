@@ -986,6 +986,17 @@ const productionWorker = {
     const path = url.pathname;
     const tenantHost = isOrgGroupSiteHost(url.hostname, env);
 
+    const subscription = !tenantHost && /^\/api\/calendar\/([a-z]+)\.ics$/.exec(path);
+    if (subscription && (request.method === "GET" || request.method === "HEAD")) {
+      const { subscriptionResponse } = await import("../.docker-local/calendar-subscription.mjs");
+      const response = await subscriptionResponse(subscription[1], url.searchParams, async city => {
+        const asset = await env.ASSETS.fetch(new URL(`/${city}/upcoming_events.json`, url));
+        if (!asset.ok) throw new Error("Calendar feed unavailable");
+        return asset.json();
+      });
+      return request.method === "HEAD" ? new Response(null, response) : response;
+    }
+
     if (url.hostname === "orgportal.cc" && ["/timebanking", "/timebanking/"].includes(path)) {
       url.pathname = "/communities";
       url.searchParams.set("feature", "timebank");

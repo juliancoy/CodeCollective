@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import type { DaySectionModel } from '../../data/pipeline';
 import { useMediaQuery } from '../../app/layoutHooks';
 import { DaySection } from './DaySection';
@@ -6,6 +7,7 @@ export type AgendaProps = {
   days: DaySectionModel[];
   tz: string;
   todayKey: string;
+  sectorColor: string | null;
   selectedKey: string | null;
   flashKey: string | null;
   onOpen: (key: string) => void;
@@ -21,6 +23,7 @@ export function Agenda({
   days,
   tz,
   todayKey,
+  sectorColor,
   selectedKey,
   flashKey,
   onOpen,
@@ -29,7 +32,7 @@ export function Agenda({
   const isPhone = useMediaQuery('(max-width: 767px)');
 
   return (
-    <div>
+    <div style={sectorColor ? { '--agenda-sector-color': sectorColor } as CSSProperties : undefined}>
       {days.map((day) => (
         <div key={day.dayKey}>
           <DaySection

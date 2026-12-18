@@ -20,15 +20,15 @@ const rows = JSON.parse(fs.readFileSync(snapshotPath, 'utf8')) as RawEvent[];
 const events = normalizeEvents(rows, { tz: ET, now: NOW });
 
 describe('the committed Baltimore snapshot', () => {
-  it('contains the profiled feed plus the two December tech events', () => {
-    expect(rows).toHaveLength(1697);
+  it('contains the profiled feed with the four calendar placeholders removed', () => {
+    expect(rows).toHaveLength(1693);
   });
 
   it('keeps every occurrence, losing none to a shared upstream id', () => {
     // 18 time.ly ids are reused across a whole recurring series. Keying on the
     // id alone collapsed 161 real events out of the calendar.
     expect(new Set(events.map((e) => e.key)).size).toBe(events.length);
-    expect(events).toHaveLength(1697);
+    expect(events).toHaveLength(1693);
   });
 
   it('normalizes without losing rows to parse errors', () => {
@@ -43,18 +43,18 @@ describe('the committed Baltimore snapshot', () => {
     expect(events.length).toBeGreaterThan(1600);
   });
 
-  it('reports 105 organizers, with the two Luma handles merged', () => {
+  it('reports 104 organizers, with the two Luma handles merged', () => {
     // The feed carries two organizer strings that are
     // internal handles ("Luma User cTlmPNsi6jHYweP"). Both now display as
     // "Independent organizer", so they count once.
-    expect(organizerCount(events)).toBe(105);
+    expect(organizerCount(events)).toBe(104);
     expect(events.some((e) => /^Luma User/i.test(e.orgName))).toBe(false);
     expect(events.some((e) => e.orgName === 'Independent organizer')).toBe(true);
   });
 
-  it('puts 105 events on Saturday 26 September, the busiest day', () => {
+  it('puts 104 events on Saturday 26 September, the busiest day', () => {
     const byDay = countByDay(events);
-    expect(byDay.get('2026-09-26')).toBe(105);
+    expect(byDay.get('2026-09-26')).toBe(104);
     const busiest = [...byDay.entries()].sort((a, b) => b[1] - a[1])[0]!;
     expect(busiest[0]).toBe('2026-09-26');
   });
@@ -64,10 +64,10 @@ describe('the committed Baltimore snapshot', () => {
     // Taken from the live feed on 25 September 2026.
     const expected: Record<string, number> = {
       '2026-09-25': 39,
-      '2026-09-26': 105,
-      '2026-09-27': 38,
-      '2026-09-28': 31,
-      '2026-09-29': 39,
+      '2026-09-26': 104,
+      '2026-09-27': 37,
+      '2026-09-28': 30,
+      '2026-09-29': 38,
       '2026-09-30': 43,
       '2026-10-01': 34,
       '2026-10-02': 23,
@@ -89,11 +89,11 @@ describe('the committed Baltimore snapshot', () => {
     // by the handful of rows that had already finished.
     const all = normalizeEvents(rows, { tz: ET, now: new Date('2000-01-01T00:00:00Z') });
     const full = countBySector(all);
-    expect(full.get('culture')).toBe(824);
+    expect(full.get('culture')).toBe(820);
     expect(full.get('economics')).toBe(273);
-    expect(full.get('politics')).toBe(265);
+    expect(full.get('politics')).toBe(37);
     expect(full.get('faith')).toBe(265);
-    expect(full.get('government')).toBe(233);
+    expect(full.get('government')).toBe(229);
     expect(full.get('technology')).toBe(75);
     expect(full.get('finance')).toBe(25);
     // Technology really is a small slice, which is why the rail leads with it.
@@ -109,7 +109,7 @@ describe('the committed Baltimore snapshot', () => {
     expect(all.filter((e) => e.online)).toHaveLength(70);
     expect(all.filter((e) => e.online && e.coords !== null)).toHaveLength(0);
     // The map note has to account for the rest.
-    expect(all.length - countMappable(all)).toBe(922);
+    expect(all.length - countMappable(all)).toBe(918);
   });
 
   it('cleans the titles that the sources shout', () => {

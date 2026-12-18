@@ -1,4 +1,4 @@
-from calendar_classification import classify_event
+from calendar_classification import classified_tags
 import scrape_meetup
 import copy
 from difflib import SequenceMatcher
@@ -15,6 +15,7 @@ import scrape_gdg
 import scrape_partiful
 import scrape_timely
 import scrape_tribe
+import scrape_mobilize
 import scrape_biotrac
 import scrape_active_data_calendar
 import scrape_web_events
@@ -88,6 +89,7 @@ SOURCE_KIND_CONCURRENCY = {
     "gdg": 3,
     "timely": 2,
     "tribe_events": 2,
+    "mobilize": 1,
     "biotrac": 1,
     "active_data_calendar_rss": 1,
     "gbci_events": 1,
@@ -522,6 +524,10 @@ def fetch_events_from_source(source, city):
             "Fetching events from",
             lambda: scrape_timely.scrape(source.get("feed_url") or source_url),
         ),
+        "mobilize": (
+            "Fetching events from",
+            lambda: scrape_mobilize.scrape(source["organization_id"], state=source.get("state")),
+        ),
         "tribe_events": (
             "Fetching events from",
             lambda: scrape_tribe.scrape(source.get("feed_url") or source_url),
@@ -917,10 +923,7 @@ def enrich_event_tags_by_content(events):
             if "Environment" not in tag_set:
                 tags.append("Environment")
                 tag_set.add("Environment")
-        for category in classify_event(event):
-            if category not in tag_set:
-                tags.append(category)
-                tag_set.add(category)
+        tags = classified_tags(event, tags)
 
         if tags != list(event.get("tags") or []):
             event["tags"] = tags

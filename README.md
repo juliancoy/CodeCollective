@@ -78,6 +78,30 @@ and `/chat`; listing links use `/?listing=…`. Assets use root paths such as `/
 and `/p/` URLs return 404. Sign-in callbacks use `/auth/callback` at the portal
 or tenant origin.
 
+## Discover calendar topics
+
+Use saved calendar feeds to explore potential categories before changing the live classifier.
+
+```sh
+python -m pip install scikit-learn
+python -m scripts.discover_calendar_topics baltimore/upcoming_events.json --clusters 20 > /tmp/calendar-topics.json
+```
+
+The report shows cluster terms, representative titles, and how often each existing category appears in
+the cluster versus the full modeled feed. The model uses title and description text. Saved tags are
+used only to measure overlap. Repeated title or description templates from the same source receive
+less weight when fitting clusters. Use `--no-series-weighting` for the equal-weight baseline.
+
+For a comparison with pretrained sentence embeddings, install `sentence-transformers` in the analysis
+environment and pass `--embedding-model sentence-transformers/all-MiniLM-L6-v2`. This encodes event text
+locally on the CPU after downloading the model. Both representations support title probes such as
+`--probe 'Orioles=orioles' --probe 'Skating=skate|skating'`. Inspect cluster size as well as probe
+concentration to see whether a cluster groups the intended events or absorbs unrelated ones.
+
+Review representative titles across several cluster counts before mapping a group to an existing
+category or proposing a new one. The command writes its report to standard output and leaves the input
+feeds intact.
+
 ## Calendar feed to org-backend
 
 ### Technical.ly source coverage (2026-11-25)

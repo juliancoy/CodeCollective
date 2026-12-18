@@ -60,6 +60,20 @@ describe('source selection', () => {
     expect(result.snapshotDate).toBeNull();
   });
 
+  it('requests the mounted feed in a local Docker build', async () => {
+    const fetchSpy = vi.fn(async (_url: string) => jsonResponse(liveRows));
+    vi.stubGlobal('fetch', fetchSpy);
+    const querySelector = vi.fn((selector: string) =>
+      selector === 'meta[name="calendar-feed"][content="mounted"]' ? {} : null,
+    );
+    vi.stubGlobal('document', { querySelector });
+    const { eventsPromise } = await loadModule({});
+    const result = await eventsPromise('baltimore');
+    expect(fetchSpy).toHaveBeenCalledWith('/api/calendar/baltimore', expect.anything());
+    expect(result.rows).toEqual(liveRows);
+    expect(result.source).toBe('live');
+  });
+
   it('never touches the network in an explicit snapshot build', async () => {
     const fetchSpy = vi.fn(async (_url: string) => jsonResponse(snapshotRows));
     vi.stubGlobal('fetch', fetchSpy);

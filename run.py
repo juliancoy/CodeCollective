@@ -12,6 +12,7 @@ import importlib.util
 import io
 import json
 import re
+import subprocess
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlsplit
 import os
@@ -107,8 +108,15 @@ def start_static_site(port: int) -> None:
     import docker_utils
 
     name = PREFIX + "website"
+    docker_utils.DOCKER_CLIENT.images.build(
+        path=str(root / "scripts"),
+        dockerfile="Dockerfile.website",
+        tag=name,
+        forcerm=True,
+    )
     remove_container(name)
     site = shared_python_container(name)
+    site["image"] = name
     site["command"] = [
         "python3",
         "run.py",
@@ -185,8 +193,95 @@ class LocalSiteHandler(SimpleHTTPRequestHandler):
         self.end_headers()
         return stream
 
+    def calendar_rows(self, city):
+        from calendar_classification import classified_tags
+
+        root_path = Path(self.directory).resolve()
+        feed = (root_path / city / 'upcoming_events.json').resolve()
+        if not feed.is_relative_to(root_path):
+            raise FileNotFoundError(feed)
+        events = json.loads(feed.read_bytes())
+        if not isinstance(events, list) or any(not isinstance(event, dict) for event in events):
+            raise ValueError('Expected event objects')
+
+        for event in events:
+            tags = classified_tags(event)
+            if tags or 'tags' in event:
+                event['tags'] = tags
+        return events
+
+    def calendar_response(self, city):
+        try:
+            body = json.dumps(self.calendar_rows(city), ensure_ascii=False).encode()
+        except FileNotFoundError:
+            self.send_error(404, 'Local calendar feed not found')
+            return None
+        except (ValueError, OSError):
+            self.send_error(503, 'Local calendar feed is unavailable')
+            return None
+        self.send_response(200)
+        self.send_header('Content-Type', 'application/json; charset=utf-8')
+        self.send_header('Content-Length', str(len(body)))
+        self.send_header('Cache-Control', 'no-store')
+        self.end_headers()
+        return io.BytesIO(body)
+
+    def calendar_subscription(self, city, query):
+        try:
+            rows = self.calendar_rows(city)
+            result = subprocess.run(
+                ['node', '--input-type=module', '-e', """
+                    import { readFileSync } from 'node:fs';
+                    import { subscriptionResponse } from './.docker-local/calendar-subscription.mjs';
+                    const response = await subscriptionResponse(
+                        process.argv[1], new URLSearchParams(process.argv[2]),
+                        async () => JSON.parse(readFileSync(0, 'utf8')),
+                    );
+                    if (!response.ok) process.exit(response.status === 400 ? 2 : 1);
+                    process.stdout.write(await response.text());
+                """, city, query],
+                cwd=root,
+                input=json.dumps(rows).encode(),
+                stdout=subprocess.PIPE,
+                timeout=15,
+            )
+        except (OSError, ValueError, subprocess.TimeoutExpired):
+            self.send_error(503, 'Local calendar feed is unavailable')
+            return None
+        if result.returncode:
+            self.send_error(400 if result.returncode == 2 else 503)
+            return None
+        self.send_response(200)
+        self.send_header('Content-Type', 'text/calendar; charset=utf-8')
+        self.send_header('Content-Disposition', f'inline; filename="{city}-filtered.ics"')
+        self.send_header('Cache-Control', 'no-store')
+        self.send_header('Content-Length', str(len(result.stdout)))
+        self.end_headers()
+        return io.BytesIO(result.stdout)
+
     def send_head(self):
         url = urlsplit(self.path)
+        if url.path in ('/calendar-next/', '/calendar-next/index.html'):
+            workspace = Path(self.directory).resolve()
+            index = (workspace / 'calendar-next/index.html').resolve()
+            if index.is_relative_to(workspace) and index.is_file():
+                body = index.read_bytes().replace(
+                    b'</head>', b'<meta name="calendar-feed" content="mounted"></head>', 1,
+                )
+                self.send_response(200)
+                self.send_header('Content-Type', 'text/html; charset=utf-8')
+                self.send_header('Content-Length', str(len(body)))
+                self.send_header('Cache-Control', 'no-store')
+                self.end_headers()
+                return io.BytesIO(body)
+        calendar = re.fullmatch(r'/api/calendar/(baltimore|dc|philadelphia|pittsburgh|westvirginia|hawaii|virtual)(\.ics)?', url.path)
+        if calendar:
+            if calendar[2]:
+                if len(url.query) > 16000:
+                    self.send_error(400)
+                    return None
+                return self.calendar_subscription(calendar[1], url.query)
+            return self.calendar_response(calendar[1])
         if url.path in ('/api/jobs/meta', '/api/jobs', '/api/jobs/versions'):
             try:
                 return self.jobs_response(url.path, parse_qs(url.query))

@@ -32,8 +32,10 @@ export const SECTORS: SectorDef[] = [
   { id: 'economics', label: 'Economics', matches: ['Economics', 'Economic Development'] },
   { id: 'finance', label: 'Finance', matches: ['Finance', 'Crypto', 'Web3'] },
   { id: 'health', label: 'Health', matches: ['Health', 'Wellness'] },
-  { id: 'politics', label: 'Politics', matches: ['Politics', 'Civic Tech', 'Policy'] },
+  { id: 'politics', label: 'Politics', matches: ['Politics'] },
   { id: 'government', label: 'Government', matches: ['Government', 'MarylandGov'] },
+  { id: 'art', label: 'Art', matches: ['Art', 'Arts', 'Visual Art', 'Visual Arts', 'Fine Art', 'Fine Arts', 'Art Exhibition', 'Painting', 'Drawing', 'Photography', 'Sculpture', 'Ceramics', 'Printmaking'] },
+  { id: 'music', label: 'Music', matches: ['Music', 'Live Music', 'Concert', 'Concerts', 'Music Festival', 'Jazz', 'Classical Music', 'Opera', 'Choir', 'Songwriting'] },
   { id: 'culture', label: 'Culture', matches: ['Culture', 'Community', 'Community Organizing', 'Code Collective', 'Partners'] },
   { id: 'faith', label: 'Faith', matches: ['Faith', 'Religion', 'Spirituality'] },
   { id: 'environment', label: 'Environment', matches: ['Environment', 'Water', 'Climate', 'Energy', 'Infrastructure', 'Safety', 'Stability'] },
@@ -50,7 +52,7 @@ export const MAP_ORDER: SectorId[] = SECTORS.map((s) => s.id);
  */
 export const RAIL_ORDER: SectorId[] = [
   'technology', 'entrepreneurship', 'play', 'makerspace', 'education', 'economics',
-  'finance', 'health', 'environment', 'culture', 'government', 'politics',
+  'finance', 'health', 'environment', 'art', 'music', 'culture', 'government', 'politics',
   'faith', 'other',
 ];
 

@@ -5,6 +5,8 @@ import {
   icsFeedUrl,
   webcalSubscribeUrl,
 } from '../../data/calendarLinks';
+import { isPristine, type FilterState } from '../../data/filters';
+import { filteredFeedUrl } from '../../data/subscriptionUrl';
 import type { CityId } from '../../data/types';
 
 const rowStyle: React.CSSProperties = {
@@ -23,12 +25,23 @@ export function SubscribePopover({
   onOpenChange,
   city,
   cityLabel,
+  filters,
+  tz,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   city: CityId;
   cityLabel: string;
+  filters: FilterState;
+  tz: string;
 }) {
+  const filtered = !isPristine(filters);
+  const feed = filtered ? filteredFeedUrl(window.location.origin, city, filters, tz) : icsFeedUrl(city);
+  const google = filtered
+    ? `https://calendar.google.com/calendar/u/0/r?cid=${encodeURIComponent(feed)}`
+    : googleSubscribeUrl(city);
+  const webcal = filtered ? feed.replace(/^https?:/, 'webcal:') : webcalSubscribeUrl(city);
+  const localFeed = filtered && ['127.0.0.1', 'localhost', '[::1]'].includes(window.location.hostname);
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
@@ -63,12 +76,14 @@ export function SubscribePopover({
           </div>
 
           <Dialog.Description className="t-body" style={{ color: 'var(--ink-2)' }}>
-            Every {cityLabel} event in your calendar app. It updates on its own.
+            {filtered
+              ? 'This feed updates automatically with events matching the filters saved when you subscribe.'
+              : `Every ${cityLabel} event in your calendar app. It updates on its own.`}
           </Dialog.Description>
 
           <div className="mt-4 flex flex-col gap-2">
-            <a
-              href={googleSubscribeUrl(city)}
+            {!localFeed && <a
+              href={google}
               target="_blank"
               rel="noopener noreferrer"
               className="calendar-control t-body"
@@ -76,20 +91,24 @@ export function SubscribePopover({
             >
               <ExternalLink size={18} strokeWidth={1.5} aria-hidden style={{ color: 'var(--ink-2)' }} />
               Google Calendar
-            </a>
-            <a href={webcalSubscribeUrl(city)} className="calendar-control t-body" style={rowStyle}>
+            </a>}
+            <a href={webcal} className="calendar-control t-body" style={rowStyle}>
               <ExternalLink size={18} strokeWidth={1.5} aria-hidden style={{ color: 'var(--ink-2)' }} />
               Apple Calendar or Outlook
             </a>
-            <a href={icsFeedUrl(city)} download className="calendar-control t-body" style={rowStyle}>
+            <a href={feed} download className="calendar-control t-body" style={rowStyle}>
               <Download size={18} strokeWidth={1.5} aria-hidden style={{ color: 'var(--ink-2)' }} />
               Download .ics file
             </a>
           </div>
 
-          <p className="t-caption mt-4" style={{ color: 'var(--ink-2)' }}>
-            Includes all events for this city. Filters do not apply.
-          </p>
+          {filtered && (
+            <label className="t-caption mt-4 block" style={{ color: 'var(--ink-2)' }}>
+              Feed URL
+              <input className="mt-1 w-full rounded border border-[var(--line)] p-2" readOnly value={feed}
+                onFocus={event => event.currentTarget.select()} />
+            </label>
+          )}
         </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>

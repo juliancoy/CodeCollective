@@ -22,11 +22,14 @@ export function useMediaQuery(query: string): boolean {
 export function useChromeHeight() {
   useLayoutEffect(() => {
     const root = document.documentElement;
+    const siteNav = document.querySelector<HTMLElement>('[data-site-header]');
     const band = document.querySelector<HTMLElement>('[data-calendar-band]');
     const controls = document.querySelector<HTMLElement>('[data-calendar-controls]');
     const publish = () => {
-      const bandHeight = Math.ceil(band?.getBoundingClientRect().height ?? 64);
-      const control = Math.ceil(controls?.getBoundingClientRect().height ?? 64);
+      const siteNavHeight = siteNav?.getBoundingClientRect().height ?? 0;
+      const bandHeight = (band?.getBoundingClientRect().height ?? 64) + siteNavHeight;
+      root.style.setProperty('--site-nav-h', `${siteNavHeight}px`);
+      const control = controls?.getBoundingClientRect().height ?? 64;
       root.style.setProperty('--band-h', `${bandHeight}px`);
       root.style.setProperty('--control-h', `${control}px`);
       root.style.setProperty('--tide-h', '0px');
@@ -34,7 +37,7 @@ export function useChromeHeight() {
     };
     publish();
     const ro = new ResizeObserver(publish);
-    for (const node of [band, controls]) if (node) ro.observe(node);
+    for (const node of [siteNav, band, controls]) if (node) ro.observe(node);
     return () => ro.disconnect();
   }, []);
 }
