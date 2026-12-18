@@ -185,6 +185,26 @@ export function FiltersDropdown({
         <Popover.Popup className="flex max-h-[var(--available-height)] w-[min(440px,calc(100vw_-_24px))] flex-col overflow-hidden rounded-[var(--r-sheet)] border border-[var(--line)] bg-[var(--bg)] text-[var(--ink)] shadow-[var(--shadow-sheet)]">
           <Popover.Title className="sr-only">Filters</Popover.Title>
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [&>details:first-child]:border-t-0">
+            <Section title="Lens">
+              <fieldset className="m-0 border-0 p-0">
+                <legend className="sr-only">Choose a lens</legend>
+                {(Object.keys(LENS_LABEL) as LensId[]).map((id) => (
+                  <label key={id} className="flex items-center gap-3 py-2" style={{ minHeight: 44 }}>
+                    <input
+                      type="radio"
+                      name="lens"
+                      checked={draft.lens === id}
+                      onChange={() => patch({ lens: id, sectors: [], lensCategories: [] })}
+                      style={{ accentColor: 'var(--brand-on-bg)', width: 18, height: 18 }}
+                    />
+                    <span className="t-body" style={{ color: 'var(--ink)' }}>
+                      {LENS_LABEL[id]}
+                    </span>
+                  </label>
+                ))}
+              </fieldset>
+            </Section>
+
             <Section
               title={draft.lens === 'community_sectors' ? 'Sectors' : lens.label}
               aside={
@@ -450,26 +470,6 @@ export function FiltersDropdown({
                   </p>
                 )}
               </div>
-            </Section>
-
-            <Section title="Lens">
-              <fieldset className="m-0 border-0 p-0">
-                <legend className="sr-only">Choose a lens</legend>
-                {(Object.keys(LENS_LABEL) as LensId[]).map((id) => (
-                  <label key={id} className="flex items-center gap-3 py-2" style={{ minHeight: 44 }}>
-                    <input
-                      type="radio"
-                      name="lens"
-                      checked={draft.lens === id}
-                      onChange={() => patch({ lens: id, sectors: [], lensCategories: [] })}
-                      style={{ accentColor: 'var(--brand-on-bg)', width: 18, height: 18 }}
-                    />
-                    <span className="t-body" style={{ color: 'var(--ink)' }}>
-                      {LENS_LABEL[id]}
-                    </span>
-                  </label>
-                ))}
-              </fieldset>
             </Section>
           </div>
 

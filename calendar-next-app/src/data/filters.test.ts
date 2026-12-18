@@ -242,6 +242,30 @@ describe('sectors', () => {
     expect(buildPredicates(state({ lens: 'maslow_needs', sectors: ['government'] }), ctx, corpus).sector(pantry)).toBe(true);
   });
 
+  it('places unmatched community events and leaves ambiguous entries in Other', () => {
+    const start = et('2026-09-26', '10:00');
+    expect(ev({ start, title: 'Food distribution', tags: ['Food'] }).sectors).toEqual(['culture']);
+    expect(ev({ start, title: 'New Leaf', tags: ['Climate & Energy'] }).sectors).toEqual(['environment']);
+    expect(ev({ start, title: 'Holiday comedy special', tags: [] }).sectors).toEqual(['culture']);
+    expect(ev({ start, title: 'Untitled gathering', tags: [] }).sectors).toEqual(['other']);
+  });
+
+  it('keeps only technical events in Tech Meetups and gives technical fallbacks specific categories', () => {
+    const start = et('2026-09-26', '10:00');
+    const blockchain = ev({ start, title: 'Understand the basics', tags: ['Crypto', 'Finance'] });
+    const robots = ev({ start, title: '3D printing workshop', tags: ['Education'] });
+    const computer = ev({ start, title: 'Computer basics', tags: ['Tech Skills'] });
+    const concert = ev({ start, title: 'Holiday concert', tags: ['Music'] });
+    const events = [blockchain, robots, computer, concert];
+    const matches = (...lensCategories: string[]) => events.filter(
+      buildPredicates(state({ lens: 'tech_only', lensCategories }), ctx, events).sector,
+    );
+    expect(matches()).toEqual([blockchain, robots, computer]);
+    expect(matches('crypto-and-web3')).toEqual([blockchain]);
+    expect(matches('makerspace-and-robotics')).toEqual([robots]);
+    expect(matches('general-tech')).toEqual([computer]);
+  });
+
   it('switches to lens categories for a non-default lens', () => {
     const p = buildPredicates(
       state({ lens: 'tech_only', lensCategories: ['software-development'] }),

@@ -1,47 +1,17 @@
+import communitySectors from '../../../data/category_maps/community_sectors.json';
 import type { SectorId } from './types';
 
-/**
- * The community_sectors category map, vendored from
- * https://codecollective.us/data/category_maps/community_sectors.json
- * (that path is not in the site's CORS allowlist, so it cannot be fetched).
- *
- * `matches` are the upstream tag names. Order matters twice over:
- *  - MAP_ORDER decides `sectors[]` and therefore `primarySector`
- *  - RAIL_ORDER decides what the visitor sees, tech and builder sectors first
- */
 export type SectorDef = {
   id: SectorId;
   label: string;
   matches: string[];
 };
 
-export const SECTORS: SectorDef[] = [
-  {
-    id: 'technology',
-    label: 'Technology',
-    matches: [
-      'Technology', 'Tech Skills', 'AI', 'Data Science', 'Cybersecurity', 'Cloud',
-      'Platform', 'DevOps', 'Software Development', 'Web Development', 'JavaScript',
-      'Python', 'Ruby', 'Product', 'UX', 'Game Development', 'Technical Writing',
-      'Open Source', 'Tech Community',
-    ],
-  },
-  { id: 'play', label: 'Play', matches: ['Play', 'Sports', 'Recreation', 'Games'] },
-  { id: 'education', label: 'Education', matches: ['Education', 'Science', 'Lifelong Learning', 'Youth Education'] },
-  { id: 'entrepreneurship', label: 'Entrepreneurship', matches: ['Entrepreneurship', 'Business', 'Startup', 'Career Growth', 'Professional Networking'] },
-  { id: 'economics', label: 'Economics', matches: ['Economics', 'Economic Development'] },
-  { id: 'finance', label: 'Finance', matches: ['Finance', 'Crypto', 'Web3'] },
-  { id: 'health', label: 'Health', matches: ['Health', 'Wellness'] },
-  { id: 'politics', label: 'Politics', matches: ['Politics'] },
-  { id: 'government', label: 'Government', matches: ['Government', 'MarylandGov'] },
-  { id: 'art', label: 'Art', matches: ['Art', 'Arts', 'Visual Art', 'Visual Arts', 'Fine Art', 'Fine Arts', 'Art Exhibition', 'Painting', 'Drawing', 'Photography', 'Sculpture', 'Ceramics', 'Printmaking'] },
-  { id: 'music', label: 'Music', matches: ['Music', 'Live Music', 'Concert', 'Concerts', 'Music Festival', 'Jazz', 'Classical Music', 'Opera', 'Choir', 'Songwriting'] },
-  { id: 'culture', label: 'Culture', matches: ['Culture', 'Community', 'Community Organizing', 'Code Collective', 'Partners'] },
-  { id: 'faith', label: 'Faith', matches: ['Faith', 'Religion', 'Spirituality'] },
-  { id: 'environment', label: 'Environment', matches: ['Environment', 'Water', 'Climate', 'Energy', 'Infrastructure', 'Safety', 'Stability'] },
-  { id: 'makerspace', label: 'Makerspace', matches: ['Makerspace', 'Robotics'] },
-  { id: 'other', label: 'Other', matches: [] },
-];
+export const SECTORS: SectorDef[] = communitySectors.categories.map(category => ({
+  id: slugifyTag(category.label) as SectorId,
+  label: category.label,
+  matches: category.matches,
+}));
 
 /** Category-map order, used for `sectors[]` and `primarySector`. */
 export const MAP_ORDER: SectorId[] = SECTORS.map((s) => s.id);
@@ -94,6 +64,23 @@ export function sectorsForTags(tags: readonly string[]): SectorId[] {
   }
   return hit.length > 0 ? hit : ['other'];
 }
+
+/** Fill gaps when the feed lacks any recognizable Community Sectors tag. */
+export function sectorsForEvent(tags: readonly string[], title: string, description: string): SectorId[] {
+  const tagged = sectorsForTags(tags);
+  if (tagged[0] !== 'other') return tagged;
+  const text = `${title}. ${description.slice(0, 600)}`.replace(/https?:\/\/\S+|<[^>]*>/g, ' ');
+  const matched = FALLBACK_TOPICS.filter(([, pattern]) => pattern.test(text)).map(([id]) => id);
+  return matched.length ? matched : tagged;
+}
+
+const FALLBACK_TOPICS: Array<[SectorId, RegExp]> = [
+  ['education', /\b(?:mentorship program|training course|learning session|public lecture)\b/i],
+  ['entrepreneurship', /\b(?:professional networking|networking event|business mixer|small business meetup|stakeholder management)\b/i],
+  ['politics', /\b(?:forward party|democratic socialists of america|working families party|green party|republican party|democratic party)\b/i],
+  ['government', /\b(?:congressional data task force|city council hearing|county council hearing|agency public hearing)\b/i],
+  ['culture', /\b(?:comedy|holiday social|holiday party|community gathering|neighborhood meetup|vision board|social gathering|talk politics)\b/i],
+];
 
 export function isSectorId(v: unknown): v is SectorId {
   return typeof v === 'string' && rank.has(v as SectorId);

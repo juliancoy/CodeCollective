@@ -21,7 +21,8 @@ const vocabulary = new Set(profiles.flatMap(profile => profile.features));
 
 function frequencies(words: string[], vector: Vector, weight: number) {
   for (let i = 0; i < words.length; i++) {
-    for (const feature of [words[i]!, `${words[i]} ${words[i + 1] ?? ''}`]) {
+    for (let size = 1; size <= 3 && i + size <= words.length; size++) {
+      const feature = words.slice(i, i + size).join(' ');
       if (vocabulary.has(feature)) vector.set(feature, (vector.get(feature) ?? 0) + weight);
     }
   }
@@ -75,7 +76,7 @@ export function maslowCategories(events: readonly CalEvent[]): ReadonlyMap<strin
       for (const [term, weight] of profile.vector) similarity += weight * (vector.get(term) ?? 0);
       return { id: profile.id, similarity };
     }).sort((a, b) => b.similarity - a.similarity);
-    const threshold = Math.max(0.14, (scored[0]?.similarity ?? 0) * 0.7);
+    const threshold = Math.max(0.10, (scored[0]?.similarity ?? 0) * 0.7);
     const matches = scored.filter(score => score.similarity >= threshold).map(score => score.id);
     categoriesByDocument.set(key, matches.length ? matches : [OTHER]);
   }

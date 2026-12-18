@@ -191,8 +191,7 @@ function Calendar() {
         todayKey: cal.todayKey,
         todayWeekday: cal.todayWeekday,
       }, cal.events);
-      const searchKeys =
-        draft.query.trim() === '' ? null : new Set(derived.filtered.map((e) => e.key));
+      const searchKeys = cal.searchKeys;
       let n = 0;
       for (const e of cal.events) {
         if (searchKeys && !searchKeys.has(e.key)) continue;
@@ -200,7 +199,7 @@ function Calendar() {
       }
       return n;
     },
-    [cal.events, cal.tz, cal.todayKey, cal.todayWeekday, derived.filtered],
+    [cal.events, cal.tz, cal.todayKey, cal.todayWeekday, cal.searchKeys],
   );
 
   const selectedEvent = useMemo(

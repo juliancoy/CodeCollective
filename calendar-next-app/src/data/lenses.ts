@@ -1,8 +1,8 @@
-import communitySectors from './lenses/community_sectors.json';
+import communitySectors from '../../../data/category_maps/community_sectors.json';
 import maslowNeeds from './lenses/maslow_needs.json';
-import techOnly from './lenses/tech_only.json';
+import techOnly from '../../../data/category_maps/tech_only.json';
 import { slugifyTag } from './sectors';
-import type { LensId } from './types';
+import type { CalEvent, LensId } from './types';
 
 /**
  * The two non-default lenses stay data-driven: they re-group the same events
@@ -58,13 +58,35 @@ export function isLensId(v: unknown): v is LensId {
   return v === 'community_sectors' || v === 'maslow_needs' || v === 'tech_only';
 }
 
-/** Which categories of a non-default lens a tag list falls into. */
-export function lensCategoriesForTags(lens: Lens, tags: readonly string[]): string[] {
-  const slugs = tags.map(slugifyTag);
-  const hit = lens.categories
-    .filter((c) => c.slugs.size > 0 && slugs.some((s) => c.slugs.has(s)))
-    .map((c) => c.id);
-  if (hit.length > 0) return hit;
-  const fallback = lens.categories.find((c) => c.slugs.size === 0);
-  return fallback ? [fallback.id] : [];
+/** Keep the broad tech category for listings with actual technical subject matter. */
+export function techCategories(event: CalEvent): string[] {
+  const tags = event.tags.map(slugifyTag);
+  const tagged = LENSES.tech_only.categories
+    .filter(category => tags.some(tag => category.slugs.has(tag)))
+    .map(category => category.id);
+  if (tagged.length) return tagged;
+
+  // Feed descriptions are formatted with either Markdown or HTML.
+  const text = `${event.title}. ${event.descriptionMd.slice(0, 1200)}`
+    .replace(/https?:\/\/\S+|<[^>]*>/g, ' ');
+  const inferred = Object.entries(TECH_TOPICS)
+    .filter(([, pattern]) => pattern.test(text))
+    .map(([category]) => category);
+  if (/\bAI (?:accelerator|workshop|training|tools|bootcamp|GMP accelerator)\b/i.test(event.title) &&
+      !inferred.includes('ai-and-ml')) inferred.unshift('ai-and-ml');
+  if (inferred.length) return inferred;
+  return tags.some(tag => GENERAL_TECH_TAGS.has(tag)) ? ['general-tech'] : [];
 }
+
+const GENERAL_TECH_TAGS = new Set(['technology', 'tech-skills', 'engineering', 'digital-literacy', 'it-training']);
+const TECH_TOPICS: Record<string, RegExp> = {
+  'ai-and-ml': /\b(?:artificial intelligence|machine learning|language models?|generative AI|AI agents?|ChatGPT)\b/i,
+  'data-and-analytics': /\b(?:data analysis|data visualization|data analytics|data science|SQL|Tableau|Power BI|pivot tables?|advanced Excel)\b/i,
+  cybersecurity: /\b(?:cybersecurity|information security|capture the flag competition|security operations center)\b/i,
+  'cloud-and-devops': /\b(?:cloud computing|cloud infrastructure|DevOps|Kubernetes|Docker containers?|Amazon Web Services)\b/i,
+  'software-development': /\b(?:software development|web development|computer programming|coding bootcamp|JavaScript|Python programming|open source software|Ruby on Rails|software engineering)\b/i,
+  'design-and-product': /\b(?:UX design|user experience design|digital product design|product management|Figma workshop)\b/i,
+  'crypto-and-web3': /\b(?:blockchain|Bitcoin|Ethereum|cryptocurrency|Web3)\b/i,
+  'makerspace-and-robotics': /\b(?:makerspace|robotics|3D print(?:er|ing)|laser cutting|shop safety|MIG welding|CNC machining)\b/i,
+  'tech-meetups': /\b(?:tech(?:nology)? meetup|tech networking|tech community meetup|technology networking|engineering and business networking)\b/i,
+};

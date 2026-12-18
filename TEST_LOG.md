@@ -225,3 +225,20 @@ Tested file fingerprint: 435dbfa067486d85f24bbcbbe85250ef017cb2678ae7212cc99644e
 - `python3 -m pytest -q -c /dev/null --rootdir=. --confcutdir=. tests/test_calendar_classification.py tests/test_calendar_dedupe.py tests/test_scrape_web_events.py tests/test_scrape_mobilize.py` passed 25 tests. `node --test cloudflare/*.test.mjs` passed 38 tests. Rebase resolutions affected feed data and release notes, and the application and Worker test inputs were unchanged.
 - `./deploy.sh --component site --target prod --dry-run` passed. `./deploy.sh --component site --target prod --skip-build` deployed Code Collective Worker version `fe2c7e11-f402-4191-94f2-2c434e10c102` from the validated bundle and passed its post-deploy checks.
 - `node /tmp/cc-release-production-check.mjs 27f43b6087ca8f9aca0e7fbfb80ddd99ad6f72c1` verified the published revision and homepages on Code Collective and the Worker hostname, the OrgPortal homepage and its entry asset, the production Filters dropdown, and 55 matching events in both the Maslow Food Agenda and its iCalendar subscription.
+
+## 2026-12-18 — Redistribute unclassified events by lens
+
+- Content fingerprint `e1daf58243dd5f0311645393195ade50cdc3a7430ca8ec7569a9c719bdaab9f1` covers the app, classifiers, shared category maps, and regression tests.
+- Seven-feed before/after audit via `node /tmp/cc-other-audit.mjs baltimore dc philadelphia pittsburgh hawaii virtual westvirginia` used a pinned December 18 clock. Baltimore Community Sectors Other went from 120 to 0; Maslow Other went from 1,570 to 887. Tech Meetups retained 82 General Tech listings and excluded 1,840 nontechnical listings.
+- `npm --prefix calendar-next-app test -- src/data/filters.test.ts src/data/snapshot.test.ts src/data/subscription.test.ts` passed all 54 tests. `./scripts/build_calendar_next.sh` built successfully.
+- Chromium via `node --input-type=module` verified Culture, Maslow Purpose & Service, Crypto & Web3, and General Tech against the Docker preview. The General Tech calendar subscription returned the same 82 events as Agenda.
+
+## 2026-12-18 — Sparkle Space Eventbrite source
+
+- Source probe via `python3 -u -` and the normal `fetch_events_from_source` path returned one organizer event with no unmatched sources or scrape errors. It confirmed the public listing’s December 18, 7–10 p.m. time and venue.
+- `curl -fsS http://127.0.0.1:8877/api/calendar/baltimore` verified one matching Sparkle Space record in the mounted feed. Tested content fingerprint `339192d56006f1660806c936c2b0858bd4e0855684aa8c36584bc5263f102b57` covers source config, feed data, and scraper code.
+
+## 2026-12-18 — Lens at the top of Filters
+
+- `./scripts/build_calendar_next.sh` passed. Content fingerprint `2aa903a8012b471e50cc491fed39dd726c833a8f4168ced68f1e3a039e523195` covers the served entry and dropdown component.
+- Chromium via `node --input-type=module` verified at 390px and 1440px that Lens is first and switching to Maslow Needs updates the category section directly below it.

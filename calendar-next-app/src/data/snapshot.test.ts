@@ -89,7 +89,8 @@ describe('the committed Baltimore snapshot', () => {
     // by the handful of rows that had already finished.
     const all = normalizeEvents(rows, { tz: ET, now: new Date('2000-01-01T00:00:00Z') });
     const full = countBySector(all);
-    expect(full.get('culture')).toBe(820);
+    expect(full.get('culture')).toBe(913);
+    expect(full.get('environment')).toBe(264);
     expect(full.get('economics')).toBe(273);
     expect(full.get('politics')).toBe(37);
     expect(full.get('faith')).toBe(265);

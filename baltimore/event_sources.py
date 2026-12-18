@@ -3,6 +3,12 @@ from urllib.parse import urlparse
 
 sources = [
     {
+        "name": "Sparkle Space",
+        "url": "https://www.eventbrite.com/o/sparkle-space-84585320373",
+        "source_kind": "eventbrite_org",
+        "tags": ["Culture", "Play"],
+    },
+    {
         "name": "2640 Space",
         "url": "https://www.2640space.net/events",
         "source_kind": "web_events_page",

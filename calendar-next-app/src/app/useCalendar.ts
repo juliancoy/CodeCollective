@@ -56,6 +56,7 @@ export type Calendar = {
   feedSource: 'live' | 'session' | 'snapshot';
   snapshotDate: string | null;
   derived: Derived;
+  searchKeys: Set<string> | null;
   filtersActive: number;
   retry: () => void;
 };
@@ -136,6 +137,7 @@ export function useCalendar(): Calendar {
     feedSource: feed.source,
     snapshotDate: feed.snapshotDate,
     derived,
+    searchKeys,
     filtersActive: activeFilterCount(url.filters),
     retry,
   };

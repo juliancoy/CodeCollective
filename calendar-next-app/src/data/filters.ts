@@ -1,4 +1,4 @@
-import { LENSES, lensCategoriesForTags } from './lenses';
+import { techCategories } from './lenses';
 import { maslowCategories } from './maslow';
 import {
   TIME_OF_DAY_WINDOW,
@@ -203,14 +203,13 @@ export function buildPredicates(
   if (state.lens === 'community_sectors' && state.sectors.length > 0) {
     const sectorSet = new Set(state.sectors);
     sector = e => e.sectors.some(id => sectorSet.has(id));
-  } else if (state.lens !== 'community_sectors' && state.lensCategories.length > 0) {
+  } else if (state.lens === 'maslow_needs' && state.lensCategories.length > 0) {
     const lensSet = new Set(state.lensCategories);
-    if (state.lens === 'maslow_needs') {
-      const categories = maslowCategories(events);
-      sector = e => categories.get(e.key)?.some(id => lensSet.has(id)) ?? false;
-    } else {
-      sector = e => lensCategoriesForTags(LENSES.tech_only, e.tags).some(id => lensSet.has(id));
-    }
+    const categories = maslowCategories(events);
+    sector = e => categories.get(e.key)?.some(id => lensSet.has(id)) ?? false;
+  } else if (state.lens === 'tech_only') {
+    const lensSet = new Set(state.lensCategories);
+    sector = e => techCategories(e).some(id => lensSet.size === 0 || lensSet.has(id));
   }
 
   const origin = state.nearCoords;

@@ -1,6 +1,6 @@
 import { cleanOrganizer, cleanTitle, initialsFor, looksOnline } from './display';
 import { isFeaturedEvent } from './feature';
-import { sectorsForTags, inMapOrder } from './sectors';
+import { sectorsForEvent, inMapOrder } from './sectors';
 import { FEED_ZONE, dayKeyOf, hourInZone, minutesInZone, parseInstant } from './time';
 import type { CalEvent, RawEvent, RawLocation, SectorId } from './types';
 
@@ -212,7 +212,7 @@ export function normalizeEvent(raw: RawEvent, opts: NormalizeOptions): CalEvent 
 
   const descriptionMd = cleanText(raw.description);
   const tags = Array.isArray(raw.tags) ? raw.tags.filter((t) => typeof t === 'string') : [];
-  const sectors: SectorId[] = inMapOrder(sectorsForTags(tags));
+
 
   const loc = normalizeLocation(raw.location);
   // Display hygiene: the raw strings stay available through "Copy event
@@ -221,6 +221,7 @@ export function normalizeEvent(raw: RawEvent, opts: NormalizeOptions): CalEvent 
   const rawOrg = cleanText(raw.org_name || raw.orgName) || 'Unknown organizer';
   const orgName = cleanOrganizer(rawOrg);
   const eventTitle = cleanTitle(cleanText(raw.name)) || 'Untitled event';
+  const sectors: SectorId[] = inMapOrder(sectorsForEvent(tags, eventTitle, descriptionMd));
   const online = looksOnline(loc.venue, loc.address, loc.locality);
 
   return {
