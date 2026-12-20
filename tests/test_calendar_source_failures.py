@@ -52,6 +52,21 @@ class CalendarSourceFailureTests(unittest.TestCase):
         self.assertEqual(len(errors), 1)
         self.assertIn("event data unavailable", errors[0]["error"])
 
+    @patch("genCalendar.scrape_luma_calendar.scrape")
+    def test_regional_luma_source_filters_to_baltimore(self, scrape):
+        scrape.return_value = [
+            {"name": "Baltimore mixer", "location": {"city": "Baltimore"}},
+            {"name": "New York mixer", "location": {"city": "New York"}},
+        ]
+        source = {
+            "url": "https://luma.com/calendar/cal-example",
+            "source_kind": "luma_calendar",
+            "location_pattern": r"\bBaltimore\b",
+        }
+        events, unmatched, errors = fetch_events_from_source(source, "baltimore")
+        self.assertEqual([event["name"] for event in events], ["Baltimore mixer"])
+        self.assertEqual((unmatched, errors), ([], []))
+
     @patch("genCalendar.scrape_tribe.scrape")
     def test_tribe_source_uses_api_feed_and_public_event_page(self, scrape):
         scrape.return_value = [

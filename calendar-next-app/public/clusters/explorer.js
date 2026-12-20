@@ -3,6 +3,7 @@ const model = field('model');
 const cluster = field('cluster');
 const search = field('search');
 const dimension = field('dimension');
+const zoom = field('zoom');
 const canvas = field('plot');
 const more = field('more');
 const status = field('status');
@@ -22,6 +23,8 @@ async function start() {
   let closeTimer;
   let returnFocus = null;
   let limit = 10;
+  let magnification = 1;
+  let offset = {x: 0, y: 0};
 
   const report = () => models[activeModel];
   const label = item => `${item.id + 1} · ${item.top_terms.slice(0, 3).join(' / ')}`;
@@ -74,6 +77,22 @@ async function start() {
     field('unpin').focus({preventScroll: !matchMedia('(max-width: 720px)').matches});
   }
 
+  function setZoom(requestedPercent, anchor = {x: 0, y: 0}) {
+    const value = Math.max(Number(zoom.min), Math.min(Number(zoom.max), Math.round(requestedPercent)));
+    const next = value / 100;
+    const factor = next / magnification;
+    offset = next === 1 ? {x: 0, y: 0} : {
+      x: anchor.x + (offset.x - anchor.x) * factor,
+      y: anchor.y + (offset.y - anchor.y) * factor,
+    };
+    magnification = next;
+    zoom.value = String(value);
+    zoom.setAttribute('aria-valuetext', `${value} percent`);
+    field('zoom-value').textContent = `${value}%`;
+    closeMenu();
+    draw();
+  }
+
   function draw() {
     const { width, height } = canvas.getBoundingClientRect();
     const ratio = window.devicePixelRatio || 1;
@@ -88,6 +107,16 @@ async function start() {
     const plotWidth = width - 2 * margin;
     const plotHeight = height - 2 * margin;
     const all = report().points;
+    ctx.beginPath();
+    for (let i = 1; i < 5; i++) {
+      const x = margin + plotWidth * i / 5;
+      const y = margin + plotHeight * i / 5;
+      ctx.moveTo(x, margin);
+      ctx.lineTo(x, margin + plotHeight);
+      ctx.moveTo(margin, y);
+      ctx.lineTo(margin + plotWidth, y);
+    }
+    ctx.stroke();
     ctx.strokeRect(margin, margin, plotWidth, plotHeight);
     if (is3D()) {
       const radians = id => Number(field(id).value) * Math.PI / 180;
@@ -116,6 +145,15 @@ async function start() {
         event,
       }));
     }
+    screen = screen.map(mark => ({
+      ...mark,
+      x: width / 2 + (mark.x - width / 2) * magnification + offset.x * width,
+      y: height / 2 + (mark.y - height / 2) * magnification + offset.y * height,
+    })).filter(({x, y}) => x >= margin && x <= width - margin && y >= margin && y <= height - margin);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(margin, margin, plotWidth, plotHeight);
+    ctx.clip();
     for (const {x, y, event} of screen) {
       ctx.beginPath();
       ctx.fillStyle = color(event[1]);
@@ -123,14 +161,18 @@ async function start() {
       ctx.arc(x, y, event === selected ? 7 : 3.6, 0, 2 * Math.PI);
       ctx.fill();
     }
-    ctx.globalAlpha = 1;
+    ctx.restore();
   }
 
   function renderList() {
     field('events').replaceChildren(...visible.slice(0, limit).map(event => {
       const li = document.createElement('li');
       const button = document.createElement('button');
-      button.textContent = event[0];
+      const swatch = document.createElement('span');
+      swatch.className = 'event-swatch';
+      swatch.setAttribute('aria-hidden', 'true');
+      swatch.style.backgroundColor = color(event[1]);
+      button.append(swatch, document.createTextNode(event[0]));
       button.addEventListener('click', () => pin(event, button));
       li.append(button);
       return li;
@@ -142,7 +184,8 @@ async function start() {
     const variance = report().variance.slice(0, Number(dimension.value));
     status.textContent = `${visible.length} of ${report().points.length} event texts · ${percent(variance.reduce((a, b) => a + b, 0))} of variance shown`;
     field('axes').textContent = variance.map((value, i) => `PC${i + 1} ${percent(value)}`).join(' · ');
-    field('rotation').hidden = !is3D();
+    field('rotate-control').hidden = !is3D();
+    field('tilt-control').hidden = !is3D();
     closeMenu();
     updatePinned();
     draw();
@@ -186,6 +229,17 @@ async function start() {
   cluster.addEventListener('change', update);
   search.addEventListener('input', update);
   dimension.addEventListener('change', updateView);
+  zoom.addEventListener('input', () => setZoom(Number(zoom.value)));
+  canvas.addEventListener('wheel', event => {
+    if (event.ctrlKey || !event.deltaY) return;
+    event.preventDefault();
+    const box = canvas.getBoundingClientRect();
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? box.height : 1;
+    setZoom(magnification * 100 * Math.exp(-event.deltaY * unit * 0.002), {
+      x: (event.clientX - box.left) / box.width - 0.5,
+      y: (event.clientY - box.top) / box.height - 0.5,
+    });
+  }, {passive: false});
   for (const id of ['azimuth', 'elevation']) field(id).addEventListener('input', () => { closeMenu(); draw(); });
   more.addEventListener('click', () => { limit += 20; renderList(); });
   new ResizeObserver(() => { closeMenu(); draw(); }).observe(canvas);

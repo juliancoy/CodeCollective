@@ -259,8 +259,59 @@ def test_location_filter_excludes_other_cities(monkeypatch):
         def raise_for_status(self):
             pass
     monkeypatch.setattr(scrape_web_events, 'polite_get', lambda *a, **k: Response())
-    events = scrape_web_events.parse_web_events_page('https://example.org', location_pattern='Baltimore')
-    assert [e['name'] for e in events] == ['Local']
-    assert scrape_web_events.parse_web_events_page(
-        'https://example.org', location_pattern='Baltimore', title_pattern='Cybersecurity'
-    ) == []
+    from genCalendar import apply_source_metadata
+
+    source = {"url": "https://example.org", "location_pattern": "Baltimore"}
+    events = scrape_web_events.parse_web_events_page(source["url"])
+    assert [e["name"] for e in apply_source_metadata(events, source)] == ["Local"]
+    source["title_pattern"] = "Cybersecurity"
+    assert apply_source_metadata(events, source) == []
+
+
+def test_medtech_week_cards_keep_headings_instead_of_addresses(monkeypatch):
+    def fetch(*_args, **_kwargs):
+        class Response:
+            text = '''
+              <div class="added-txt-spacing-div">
+                <h1 class="event-list-heading">Anchor Ventures Speaker Series</h1>
+                <p class="paragraph">April 14, 2027</p>
+                <div class="text-block-2">1812 Ashland Ave., Baltimore</div>
+                <a href="/events/anchor-ventures">View event info</a>
+              </div>
+            '''
+
+            def raise_for_status(self):
+                pass
+
+        return Response()
+
+    monkeypatch.setattr(scrape_web_events, 'polite_get', fetch)
+    events = scrape_web_events.parse_web_events_page('https://www.marylandmedtechweek.com/events')
+    assert [(event['name'], event['startDate'], event['url']) for event in events] == [
+        ('Anchor Ventures Speaker Series', '2027-04-14', 'https://www.marylandmedtechweek.com/events/anchor-ventures'),
+    ]
+
+
+def test_eo_baltimore_reads_published_local_time_and_omits_inconsistent_end():
+    soup = BeautifulSoup('''
+      <h1>Business Master Class</h1>
+      <h2>Time and Place:</h2>
+      <h2>January 11, 2027 12:00 pm</h2>
+      <h2>End:January 16, 2027 1:00 pm</h2>
+      <h2>VIRTUAL</h2>
+    ''', 'html.parser')
+    [event] = scrape_web_events._extract_events_from_page(soup, 'https://eobaltimore.org/event/business-master-class/')
+    assert event['name'] == 'Business Master Class'
+    assert event['startDate'] == '2027-01-11T12:00:00-05:00'
+    assert event['endTime'] == ''
+
+
+def test_bsidescharm_runs_on_the_published_days_without_assumed_hours():
+    soup = BeautifulSoup("""
+      <h4 class="uagb-heading-text">24-25 April 2027&#8203;</h4>
+      <p class="uagb-desc-text">Sheraton Baltimore North, Towson, MD</p>
+    """, "html.parser")
+    [event] = scrape_web_events._extract_bsidescharm(soup, "https://bsidescharm.org/")
+    assert (event["name"], event["startDate"], event["endTime"], event["allDay"]) == (
+        "BSidesCharm 2027", "2027-04-24", "2027-04-25", True,
+    )

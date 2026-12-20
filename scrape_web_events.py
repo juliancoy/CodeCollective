@@ -534,7 +534,96 @@ def _extract_dated_calendar_cards(soup: BeautifulSoup, source_url: str) -> List[
     return events
 
 
+def _extract_bsidescharm(soup, source_url):
+    for node in soup.select('h4.uagb-heading-text'):
+        date = re.fullmatch(
+            r'(\d{1,2})[–-](\d{1,2})\s+([A-Za-z]+)\s+(20\d{2})',
+            node.get_text(' ', strip=True).replace('\u200b', ''),
+        )
+        if not date:
+            continue
+        try:
+            start = parse_date(f'{date[3]} {date[1]}, {date[4]}').date()
+            end = parse_date(f'{date[3]} {date[2]}, {date[4]}').date()
+        except (ValueError, OverflowError):
+            continue
+        venue = node.find_next_sibling('p', class_='uagb-desc-text')
+        if end < start or not venue:
+            continue
+        event = _normalize_event_schema({
+            '@type': 'Event', 'name': f'BSidesCharm {date[4]}',
+            'startDate': start.isoformat(), 'endDate': end.isoformat(),
+            'location': venue.get_text(' ', strip=True),
+        }, source_url)
+        event['allDay'] = True
+        return [event]
+    return []
+
+
+def _extract_medtech_week_cards(soup, source_url):
+    events = []
+    for card in soup.select('.added-txt-spacing-div'):
+        title = card.select_one('.event-list-heading')
+        date = card.select_one('p.paragraph')
+        link = card.select_one('a[href^="/events/"]')
+        if not (title and date and link):
+            continue
+        try:
+            start = parse_date(date.get_text(' ', strip=True), fuzzy=False).date().isoformat()
+        except (ValueError, OverflowError):
+            continue
+        location = card.select_one('.text-block-2')
+        event = _normalize_event_schema({
+            '@type': 'Event',
+            'name': title.get_text(' ', strip=True),
+            'startDate': start,
+            'url': link['href'],
+            'location': location.get_text(' ', strip=True) if location else '',
+        }, source_url)
+        if event:
+            events.append(event)
+    return events
+
+
+def _extract_eo_baltimore_event(soup, source_url):
+    title = soup.select_one('h1')
+    headings = soup.find_all('h2')
+    for index, (header, start_node, next_node) in enumerate(zip(headings, headings[1:], headings[2:])):
+        if not title or header.get_text(' ', strip=True) != 'Time and Place:':
+            continue
+        try:
+            start = parse_date(start_node.get_text(' ', strip=True), fuzzy=False)
+            start = start.replace(tzinfo=ZoneInfo('America/New_York'))
+        except (ValueError, OverflowError):
+            return []
+        end = ''
+        end_text = next_node.get_text(' ', strip=True)
+        location = end_text
+        if end_text.startswith('End:'):
+            location = headings[index + 3].get_text(' ', strip=True) if index + 3 < len(headings) else ''
+            try:
+                candidate = parse_date(end_text.removeprefix('End:').strip(), fuzzy=False)
+                candidate = candidate.replace(tzinfo=start.tzinfo)
+                if candidate.date() == start.date() and candidate > start:
+                    end = candidate.isoformat()
+            except (ValueError, OverflowError):
+                pass
+        event = _normalize_event_schema({
+            '@type': 'Event',
+            'name': title.get_text(' ', strip=True),
+            'startDate': start.isoformat(),
+            'endDate': end,
+            'location': location,
+        }, source_url)
+        return [event] if event else []
+    return []
+
+
 def _extract_events_from_page(soup: BeautifulSoup, source_url: str) -> List[Dict[str, Any]]:
+    page = urlparse(source_url)
+    host = (page.hostname or '').removeprefix('www.')
+    if host == 'eobaltimore.org' and page.path.startswith('/event/'):
+        return _extract_eo_baltimore_event(soup, source_url)
     events: List[Dict[str, Any]] = []
     seen: Set[Tuple[str, str]] = set()
     title = soup.select_one('.SystemPageTitle')
@@ -681,8 +770,7 @@ def _extract_candidate_links(soup: BeautifulSoup, source_url: str) -> Tuple[List
     return event_links, feed_links
 
 
-def parse_web_events_page(source_url: str, location_pattern: str | None = None,
-                          title_pattern: str | None = None) -> List[Dict[str, Any]]:
+def parse_web_events_page(source_url: str) -> List[Dict[str, Any]]:
     session = build_session()
     response = polite_get(session, source_url, timeout=30, allow_redirects=True)
     response.raise_for_status()
@@ -691,9 +779,19 @@ def parse_web_events_page(source_url: str, location_pattern: str | None = None,
     events: List[Dict[str, Any]] = []
     seen: Set[Tuple[str, str]] = set()
 
-    is_eventive = (urlparse(source_url).hostname or '').endswith('.eventive.org')
-    initial_events = (_fetch_eventive_events(session, soup, source_url) if is_eventive
-                      else _extract_events_from_page(soup, source_url))
+    page = urlparse(source_url)
+    host = page.hostname or ''
+    is_eventive = host.endswith('.eventive.org')
+    is_medtech_week = host.removeprefix('www.') == 'marylandmedtechweek.com' and page.path.rstrip('/') == '/events'
+    is_bsidescharm = host.removeprefix('www.') == 'bsidescharm.org' and not page.path.rstrip('/')
+    if is_bsidescharm:
+        initial_events = _extract_bsidescharm(soup, source_url)
+    elif is_medtech_week:
+        initial_events = _extract_medtech_week_cards(soup, source_url)
+    elif is_eventive:
+        initial_events = _fetch_eventive_events(session, soup, source_url)
+    else:
+        initial_events = _extract_events_from_page(soup, source_url)
     for evt in initial_events:
         key = _event_key(evt)
         if key in seen:
@@ -704,7 +802,7 @@ def parse_web_events_page(source_url: str, location_pattern: str | None = None,
     # A conference announcement is a detail page. Its related news links are
     # not event listings, and their publication dates must not become events.
     is_builders = bool(_extract_builders_conference(soup, source_url))
-    event_links, feed_links = (([], []) if is_eventive or is_builders
+    event_links, feed_links = (([], []) if is_eventive or is_builders or is_medtech_week or is_bsidescharm
                                else _extract_candidate_links(soup, source_url))
 
     for feed_url in feed_links:
@@ -741,12 +839,4 @@ def parse_web_events_page(source_url: str, location_pattern: str | None = None,
         except Exception:
             continue
 
-    if location_pattern:
-        events = [event for event in events if re.search(
-            location_pattern, json.dumps(event.get("location") or {}), re.IGNORECASE
-        )]
-    if title_pattern:
-        events = [event for event in events if re.search(
-            title_pattern, event.get("name", ""), re.IGNORECASE
-        )]
     return events

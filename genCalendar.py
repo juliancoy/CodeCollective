@@ -318,6 +318,18 @@ def coerce_events(payload):
 
 def apply_source_metadata(events, source):
     normalized_events = coerce_events(events)
+    title_pattern = source.get("title_pattern")
+    location_pattern = source.get("location_pattern")
+    if title_pattern:
+        normalized_events = [
+            event for event in normalized_events
+            if re.search(title_pattern, event.get("name") or "", re.IGNORECASE)
+        ]
+    if location_pattern:
+        normalized_events = [
+            event for event in normalized_events
+            if re.search(location_pattern, json.dumps(event.get("location") or {}), re.IGNORECASE)
+        ]
     source_url = source.get("url", "")
     source_tags = source.get("tags", [])
     source_group = str(source.get("group_name") or source.get("name") or "").strip()
@@ -551,8 +563,7 @@ def fetch_events_from_source(source, city):
         "web_events_page": (
             "Fetching events from",
             lambda: scrape_web_events.parse_web_events_page(
-                source_url, location_pattern=source.get("location_pattern"),
-                title_pattern=source.get("title_pattern")
+                source_url
             ),
         ),
         "one_million_cups": (

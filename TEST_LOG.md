@@ -308,3 +308,32 @@ Source and chart data fingerprint 06bd195fee8661aec2353cd272bccef077bbbee6dd8537
 - `python3 -` production smoke check at deployed revision `d0da40bb` exited 1. Checked the public page and homepage link, embed and watch URLs, Worker homepage, OrgPortal homepage and its JavaScript asset. Build and deployment run `50594916974` passed.
 
 - After the initial urllib request received HTTP 403, `python3 -` with curl checked those same production URLs and assertions, including the portal asset. Exit 0. Worker version `61d27e62-6f1c-493d-b504-8ad6769b1b09`.
+
+## 2026-12-20 — SponsorScout Baltimore organizer coverage
+
+- python3 -m pytest -q --rootdir=. --confcutdir=. tests/test_scrape_web_events.py tests/test_calendar_source_failures.py tests/test_received_event_sources.py passed (24 tests), then passed again with the BSidesCharm fixture (25 tests).
+- After adjusting EO Baltimore's location parsing, python3 -m pytest -q --rootdir=. --confcutdir=. tests/test_scrape_web_events.py passed (18 tests).
+- PYTHONPATH=. python3 /tmp/cc-sponsor-probe.py and the alternative, specialized, and final probe variants exercised the production source dispatcher against the public calendars. Live per-organizer outcomes are in baltimore/SPONSORSCOUT_EVENT_SOURCE_AUDIT.md. Follow-up dispatcher probes verified the CMAA and BRRC APIs, the BSidesCharm announcement, and the UBalt alternate events path (zero parsed rows).
+- Verified that each of the 35 newly configured source URLs occurs once in the Baltimore source list. Final tested code SHA-256 aggregate: a53a3c06c3f34d0261466649a26526a314a0872cb470dbf007b4971b805d760a.
+- git diff --check passed.
+
+## 2026-12-20 — Cluster explorer zoom
+
+Source and chart data fingerprint b7d409c1fcdfc97cd93a5bcafab099d8a8108a08a382bf5f5d3fdd6992a97bc7.
+
+- node --check calendar-next-app/public/clusters/explorer.js passed.
+- Playwright Chromium via node --input-type=module against the Docker explorer verified slider zoom, scroll-wheel zoom in 2D and 3D, reset to 100%, continued visibility of Rotate and Tilt in 3D, and no horizontal overflow at 360 px.
+- git diff --check passed.
+
+## 2026-12-20 — Cluster explorer visual review
+
+Source and chart data fingerprint 2ce90f35aa09aa8291574595dea236125b69ddf4ded06387f4d9ae96854cc3f9.
+
+- node /tmp/cc-render-explorer.mjs before, after, and final captured the Docker explorer in desktop light and mobile dark modes. Reviewed desktop and mobile renders visually.
+- Playwright Chromium via node --input-type=module verified 3D zoom, pinning and unpinning, and no horizontal overflow at 390 and 1440 px.
+- git diff --check passed.
+
+## 2026-12-20 — Baltimore release review
+
+- On f78d8919 with scraper and test SHA-256 aggregate fa0587da883b868ad54260562363b102337fa58e645fa29ecaa89728148076dd, `python3 -m pytest -q --rootdir=. --confcutdir=. tests/test_scrape_web_events.py tests/test_calendar_source_failures.py` passed all 24 after consolidating source filters. Requests emitted a dependency warning. `git diff --check` passed.
+- `PYTHONPATH=. python3 /tmp/cc-refresh-added.py` initially stopped before fetching because two audit links identify API feeds. Matched those by feed_url for the refresh.

@@ -1332,6 +1332,232 @@ sources.extend([
     }
 ])
 
+# Public event sources cross-checked against the SponsorScout Baltimore rankings.
+sources.extend([
+    {
+        "name": "AMA Baltimore",
+        "url": "https://amabaltimore.org/category/events/",
+        "source_kind": "web_events_page",
+        "tags": ["Professional Networking", "Education"],
+    },
+    {
+        "name": "Baltimore Business Journal Events",
+        "url": "https://www.bizjournals.com/baltimore/event",
+        "source_kind": "web_events_page",
+        "tags": ["Business", "Professional Networking"],
+    },
+    {
+        "name": "CONNECTpreneur",
+        "url": "https://www.eventbrite.com/o/1964595573",
+        "source_kind": "eventbrite_org",
+        "tags": ["Entrepreneurship", "Professional Networking"],
+        "title_pattern": "Baltimore",
+    },
+    {
+        "name": "AIGA Baltimore",
+        "url": "https://baltimore.aiga.org/upcoming-events/",
+        "source_kind": "web_events_page",
+        "tags": ["Art", "Professional Networking"],
+    },
+    {
+        "name": "Greater Baltimore SHRM",
+        "url": "https://www.chra.com/events/event_list.asp",
+        "source_kind": "web_events_page",
+        "tags": ["Career Growth", "Professional Networking"],
+    },
+    {
+        "name": "AIA Baltimore",
+        "url": "https://aiabaltimore.org/events/",
+        "source_kind": "web_events_page",
+        "tags": ["Art", "Education", "Professional Networking"],
+    },
+    {
+        "name": "Greater Catonsville Chamber of Commerce",
+        "url": "https://members.catonsville.org/events",
+        "source_kind": "web_events_page",
+        "tags": ["Business", "Professional Networking"],
+    },
+    {
+        "name": "No Boundaries Coalition",
+        "url": "https://noboundariescoalition.com/news-events/",
+        "source_kind": "web_events_page",
+        "tags": ["Community Organizing", "Community"],
+        "title_pattern": "^(?!(?:VIP Reception:|\\d{1,2}:\\d{2})).+",
+    },
+    {
+        "name": "Belvedere Square Merchants’ Association",
+        "url": "https://belvederesquare.com/whats-up-at-the-square/events/",
+        "source_kind": "web_events_page",
+        "tags": ["Community", "Music"],
+    },
+    {
+        "name": "Association of Women in Rheumatology — Baltimore Chapter",
+        "url": "https://www.awirgroup.org/meetings/calendar-of-events",
+        "source_kind": "web_events_page",
+        "tags": ["Health", "Professional Networking"],
+        "title_pattern": "Baltimore",
+    },
+    {
+        "name": "Spark Baltimore Founder Community",
+        "url": "https://spark-baltimore.cobot.me/events",
+        "source_kind": "web_events_page",
+        "tags": ["Entrepreneurship", "Professional Networking"],
+    },
+    {
+        "name": "The AI Collective — Baltimore",
+        "url": "https://luma.com/calendar/cal-E74MDlDKBaeAwXK",
+        "source_kind": "luma_calendar",
+        "tags": ["AI", "Tech Community"],
+        "location_pattern": "\\bBaltimore\\b",
+    },
+    {
+        "name": "Bmore NOMA",
+        "url": "https://www.bmorenoma.org/events",
+        "source_kind": "web_events_page",
+        "tags": ["Art", "Education", "Professional Networking"],
+    },
+    {
+        "name": "CMAA Baltimore Chapter",
+        "url": "https://cmaabaltimore.com/cmaa-baltimore-events/",
+        "feed_url": "https://cmaabaltimore.com/wp-json/tribe/events/v1/events?per_page=50",
+        "source_kind": "tribe_events",
+        "tags": ["Education", "Professional Networking"],
+    },
+    {
+        "name": "Maryland MedTech Week",
+        "url": "https://www.marylandmedtechweek.com/events",
+        "source_kind": "web_events_page",
+        "tags": ["Health", "Technology", "Professional Networking"],
+        "location_pattern": "\\bBaltimore\\b",
+    },
+    {
+        "name": "Impact Hub Cooperative Community of Practice",
+        "url": "https://baltimore.impacthub.net/impact-hub-baltimore-events-and-programs/",
+        "source_kind": "web_events_page",
+        "tags": ["Community Organizing", "Entrepreneurship"],
+    },
+    {
+        "name": "BSidesCharm",
+        "url": "https://bsidescharm.org/",
+        "source_kind": "web_events_page",
+        "tags": ["Cybersecurity", "Technology"],
+    },
+    {
+        "name": "Baltimore Road Runners Club",
+        "url": "https://brrc.com/races-events",
+        "feed_url": "https://brrc.com/wp-json/tribe/events/v1/events?per_page=50",
+        "source_kind": "tribe_events",
+        "tags": ["Sports", "Health"],
+    },
+    {
+        "name": "EO Baltimore",
+        "url": "https://eobaltimore.org/events/",
+        "source_kind": "web_events_page",
+        "tags": ["Entrepreneurship", "Professional Networking"],
+    },
+    {
+        "name": "LifeTech",
+        "url": "https://luma.com/lifetech",
+        "source_kind": "luma_org",
+        "tags": ["Health", "Technology", "Science"],
+    },
+    {
+        "name": "TEDCO’s Entrepreneur Expo",
+        "url": "https://www.tedcomd.com/events",
+        "source_kind": "web_events_page",
+        "tags": ["Entrepreneurship", "Business"],
+        "title_pattern": "Entrepreneur Expo",
+    },
+    {
+        "name": "IxDF Baltimore",
+        "url": "https://ixdf.org/local-group/north-america/united-states/baltimore",
+        "source_kind": "web_events_page",
+        "tags": ["UX", "Education", "Professional Networking"],
+    },
+    {
+        "name": "NAWIC Baltimore Chapter 135",
+        "url": "https://nawicbaltimore.starchapter.com/meetinginfo.php",
+        "source_kind": "web_events_page",
+        "tags": ["Professional Networking", "Education"],
+    },
+    {
+        "name": "Creative Alliance",
+        "url": "https://creativealliance.org/events/",
+        "source_kind": "web_events_page",
+        "tags": ["Culture"],
+    },
+    {
+        "name": "Downtown Partnership of Baltimore",
+        "url": "https://godowntownbaltimore.com/events/",
+        "source_kind": "web_events_page",
+        "tags": ["Community", "Economic Development"],
+    },
+    {
+        "name": "INSIGHT ConneX",
+        "url": "https://www.insightconnex.com/events/",
+        "source_kind": "web_events_page",
+        "tags": ["Business", "Professional Networking"],
+    },
+    {
+        "name": "Southwest Partnership",
+        "url": "https://swpbal.org/events/",
+        "source_kind": "web_events_page",
+        "tags": ["Community Organizing", "Community"],
+        "title_pattern": "^(?!.*(?:offices? closed|office closure)).+",
+    },
+    {
+        "name": "University of Baltimore Center for Entrepreneurship and Innovation",
+        "url": "https://involvement.ubalt.edu/cei/home/",
+        "source_kind": "web_events_page",
+        "tags": ["Entrepreneurship", "Education"],
+    },
+    {
+        "name": "World Trade Center Institute",
+        "url": "https://wtci.org/events/",
+        "source_kind": "web_events_page",
+        "tags": ["Business", "Professional Networking"],
+    },
+    {
+        "name": "Baltimore Tech Social",
+        "url": "https://www.eventbrite.com/o/121251065456",
+        "source_kind": "eventbrite_org",
+        "tags": ["Tech Community", "Professional Networking"],
+        "title_pattern": "Baltimore Tech Social",
+    },
+    {
+        "name": "Baltimore Tech Week",
+        "url": "https://www.bmoretechweek.com/",
+        "source_kind": "web_events_page",
+        "tags": ["Technology", "Tech Community"],
+    },
+    {
+        "name": "The Gathering",
+        "url": "https://bcyfund.org/event-calendar/",
+        "source_kind": "web_events_page",
+        "tags": ["Community", "Community Organizing"],
+        "title_pattern": "\\b(?:The Gathering|Community Gathering)\\b",
+    },
+    {
+        "name": "Colado Latino Network",
+        "url": "https://www.coladonetwork.com/latino-community-events/",
+        "source_kind": "web_events_page",
+        "tags": ["Community", "Professional Networking"],
+    },
+    {
+        "name": "Baltimore IGDA",
+        "url": "https://igda.org/events/",
+        "source_kind": "web_events_page",
+        "tags": ["Game Development", "Technology"],
+        "title_pattern": "\\bBaltimore\\b",
+    },
+    {
+        "name": "GRCDO Business Networking Series",
+        "url": "https://grcdo.org/business-networking/",
+        "source_kind": "web_events_page",
+        "tags": ["Entrepreneurship", "Professional Networking"],
+    },
+])
+
 def _derive_group_name(source: dict) -> str:
     name = str(source.get("group_name") or source.get("name") or "").strip()
     if name:
