@@ -1,3 +1,4 @@
+from html import unescape
 from calendar_classification import classified_tags
 import scrape_meetup
 import copy
@@ -344,6 +345,8 @@ def apply_source_metadata(events, source):
             org_image_url = f"https://www.google.com/s2/favicons?domain={host}&sz=256"
 
     for event in normalized_events:
+        if isinstance(event.get("name"), str):
+            event["name"] = unescape(event["name"])
         event["tags"] = merge_tags(source_tags, event.get("tags"))
         if source_url:
             event.setdefault("source", source_url)
@@ -994,6 +997,12 @@ def canonical_event_url_key(event):
     host = parsed.netloc.lower().replace("www.", "")
     path = parsed.path.rstrip("/").lower()
 
+    # These organizers reuse event pages for multiple sessions.
+    if (host == "bmoretechweek.com" and not path) or (
+        host in {"creativealliance.org", "marylandmedtechweek.com"}
+        and path.startswith(("/event/", "/events/"))
+    ):
+        return f"{host}{path}@{parse_event_start(event)}"
     if host in {"lu.ma", "luma.com"} and path:
         return f"{host}{path}"
     if "eventbrite." in host and path:

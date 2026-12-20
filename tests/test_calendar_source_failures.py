@@ -111,3 +111,16 @@ class CalendarSourceFailureTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_organizer_pages_match_aliases_only_for_the_same_session():
+    from genCalendar import duplicate_match_score, apply_source_metadata
+
+    event = {"name": "Bmore Tech Week 2027", "url": "https://www.bmoretechweek.com/",
+             "startDate": "2027-04-26T04:00:00Z"}
+    alias = dict(event, name="Baltimore Tech Week", url="https://bmoretechweek.com",
+                 startDate="2027-04-26T00:00:00-04:00")
+    assert duplicate_match_score(event, alias) is not None
+    assert duplicate_match_score(event, dict(alias, startDate="2027-04-27T04:00:00Z")) is None
+    event["name"] = "Rockaway Bound &#038; Forsyth"
+    assert apply_source_metadata([event], {})[0]["name"] == "Rockaway Bound & Forsyth"
