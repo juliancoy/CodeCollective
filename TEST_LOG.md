@@ -304,3 +304,7 @@ Source and chart data fingerprint 06bd195fee8661aec2353cd272bccef077bbbee6dd8537
 ## 2026-12-20 — Demo Day video page
 
 - `node --input-type=module` with local HTTP and Playwright Chromium checked homepage navigation, the three video embeds and their matching watch links, and overflow and player sizing at 390px and 1440px. Exit 0. Tested source and lockfile SHA-256 fingerprint `cbd2577e5697e8fd58367c213651344c9d56044acc8876f2f0fe39fd2868cea0`.
+
+- `python3 -` production smoke check at deployed revision `d0da40bb` exited 1. Checked the public page and homepage link, embed and watch URLs, Worker homepage, OrgPortal homepage and its JavaScript asset. Build and deployment run `50594916974` passed.
+
+- After the initial urllib request received HTTP 403, `python3 -` with curl checked those same production URLs and assertions, including the portal asset. Exit 0. Worker version `61d27e62-6f1c-493d-b504-8ad6769b1b09`.
