@@ -300,3 +300,7 @@ Source and chart data fingerprint 06bd195fee8661aec2353cd272bccef077bbbee6dd8537
 ## 2026-12-20 — Calendar topic data review
 
 - `python3 -` (PCA dimensions, finite coordinates, cluster IDs, matching event order, and browser model vocabulary and centroid checks) exited 0. Source and data SHA-256 fingerprint `68d17a3e97f3fa32e6622a8ff50efe388be85690fd2f36b55df8e150239828dc`.
+
+## 2026-12-20 — Demo Day video page
+
+- `node --input-type=module` with local HTTP and Playwright Chromium checked homepage navigation, the three video embeds and their matching watch links, and overflow and player sizing at 390px and 1440px. Exit 0. Tested source and lockfile SHA-256 fingerprint `cbd2577e5697e8fd58367c213651344c9d56044acc8876f2f0fe39fd2868cea0`.
