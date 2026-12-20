@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Baltimore event clusters · Code Collective</title>
+  <link rel="stylesheet" href="./explorer.css">
+  <script type="module" src="./explorer.js"></script>
+</head>
+<body>
+  <header><a href="../">Code Collective Calendar</a></header>
+  <main>
+    <h1>Baltimore event clusters</h1>
+    <p>Explore groups of similar listings in a two- or three-dimensional PCA projection.</p>
+    <div class="controls">
+      <label><span id="model-label">Representation</span>
+        <select id="model" aria-labelledby="model-label"><option value="minilm">MiniLM embeddings</option><option value="tfidf">TF-IDF</option></select>
+      </label>
+      <label><span id="cluster-label">Cluster</span><select id="cluster" aria-labelledby="cluster-label"></select></label>
+      <label>View <select id="dimension"><option value="2">2D</option><option value="3">3D</option></select></label>
+      <label>Find an event <input id="search" type="search" placeholder="e.g. skating"></label>
+    </div>
+    <p id="status" role="status">Loading Baltimore clusters…</p>
+    <div class="workspace">
+      <section aria-label="PCA scatter plot">
+        <div id="plot-area">
+          <canvas id="plot" role="img" aria-label="PCA scatter plot of event clusters"></canvas>
+          <div id="hover-menu" hidden>
+            <strong id="hover-title"></strong>
+            <p id="hover-topic" class="detail"></p>
+            <button id="pin-point" type="button">Pin event</button>
+          </div>
+        </div>
+        <div id="rotation" class="rotation" hidden>
+          <label>Rotate <input id="azimuth" type="range" min="-180" max="180" value="32"></label>
+          <label>Tilt <input id="elevation" type="range" min="-90" max="90" value="24"></label>
+        </div>
+        <p id="axes" class="detail"></p>
+      </section>
+      <aside>
+        <div id="event-list">
+          <h2>Events</h2>
+          <ul id="events"></ul>
+          <button id="more" hidden>Show more events</button>
+        </div>
+        <div id="pinned" aria-labelledby="pinned-title" hidden>
+          <div class="pin-heading"><p class="detail">Pinned event</p><button id="unpin" type="button">Unpin</button></div>
+          <h2 id="pinned-title"></h2>
+          <p id="pinned-topic" class="detail"></p>
+          <p id="pinned-coordinates" class="detail"></p>
+          <a id="pinned-link" href="../">Find this event in the calendar</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

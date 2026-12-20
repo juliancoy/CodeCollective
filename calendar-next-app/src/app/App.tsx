@@ -227,8 +227,8 @@ function Calendar() {
     url.filters.lens === 'community_sectors' ? url.filters.sectors : url.filters.lensCategories;
   const soleSector = railSelected.length === 1 ? railSelected[0] : null;
   const activeSectorColor =
-    url.filters.lens === 'maslow_needs'
-      ? LENSES.maslow_needs.categories.find(category => category.id === soleSector)?.color ?? null
+    url.filters.lens !== 'community_sectors'
+      ? LENSES[url.filters.lens].categories.find(category => category.id === soleSector)?.color ?? null
       : isSectorId(soleSector)
         ? `var(--sector-${soleSector})`
         : null;

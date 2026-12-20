@@ -1,3 +1,4 @@
+import { discoveredCategories } from './discoveredTopics';
 import { techCategories } from './lenses';
 import { maslowCategories } from './maslow';
 import {
@@ -207,6 +208,10 @@ export function buildPredicates(
     const lensSet = new Set(state.lensCategories);
     const categories = maslowCategories(events);
     sector = e => categories.get(e.key)?.some(id => lensSet.has(id)) ?? false;
+  } else if ((state.lens === 'tfidf_topics' || state.lens === 'acure_topics') && state.lensCategories.length) {
+    const lens = state.lens;
+    const selected = new Set(state.lensCategories);
+    sector = event => discoveredCategories(event, lens).some(id => selected.has(id));
   } else if (state.lens === 'tech_only') {
     const lensSet = new Set(state.lensCategories);
     sector = e => techCategories(e).some(id => lensSet.size === 0 || lensSet.has(id));

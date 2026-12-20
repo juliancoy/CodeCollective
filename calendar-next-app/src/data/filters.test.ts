@@ -62,6 +62,19 @@ function et(day: string, hhmm: string): string {
   return `${day}T${hhmm}:00-04:00`;
 }
 
+describe('discovered topic lenses', () => {
+  it.each(['tfidf_topics', 'acure_topics'] as const)('filters discovered topics with %s', lens => {
+    const unknown = ev({ start: et(TODAY, '13:00'), title: 'Zzzqxv' });
+    const known = ev({ start: et(TODAY, '13:00'), title: 'Microsoft Word Basics Class' });
+    const all = buildPredicates(state({ lens }), ctx);
+    const unassigned = buildPredicates(state({ lens, lensCategories: ['unassigned'] }), ctx);
+    expect(all.sector(known)).toBe(true);
+    expect(all.sector(unknown)).toBe(true);
+    expect(unassigned.sector(known)).toBe(false);
+    expect(unassigned.sector(unknown)).toBe(true);
+  });
+});
+
 describe('resolveDateRange', () => {
   it('returns no bound for any date', () => {
     expect(resolveDateRange(state(), TODAY, TODAY_WEEKDAY)).toBeNull();

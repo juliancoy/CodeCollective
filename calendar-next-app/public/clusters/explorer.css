@@ -1,0 +1,34 @@
+:root{color-scheme:light dark;font:16px/1.5 system-ui,sans-serif;background:#f4f7fb;color:#142845;--panel:#fff;--line:#cdd8e7;--muted:#40546f;--axis:#576d88;--accent:#002a61}
+@media(prefers-color-scheme:dark){:root{background:#0c182a;color:#e5edf9;--panel:#13253e;--line:#395473;--muted:#b1c4de;--axis:#95aac5;--accent:#a9ceff}}
+*{box-sizing:border-box}
+body{margin:0}
+header{padding:1rem max(1.25rem,calc((100vw - 1120px)/2));background:#002a61}
+header a{color:#fff;font-weight:650;text-decoration:none}
+main{max-width:1160px;margin:auto;padding:2rem 1.25rem}
+h1,h2,p{margin:0}
+h1{font-size:clamp(1.75rem,4vw,2.5rem);letter-spacing:-.035em}
+h2{font-size:1.1rem}
+.controls{display:grid;grid-template-columns:1fr 1.6fr .65fr 1fr;gap:1rem;margin:1.25rem 0 .75rem}
+label{display:grid;gap:.35rem;min-width:0;font-weight:600}
+select,input,button{min-width:0;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:inherit;padding:.55rem .75rem;font:inherit}
+.workspace{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:1rem;margin-top:.75rem}
+section,aside{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1rem}
+canvas{display:block;width:100%;height:370px}
+#status,.detail{color:var(--muted);font-size:.9rem}
+[hidden]{display:none!important}
+#plot-area,aside{position:relative}
+#hover-menu,#pinned{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:.8rem}
+#hover-menu{position:absolute;width:min(17rem,100%);z-index:2;box-shadow:0 4px 18px #0003;overflow-wrap:anywhere}
+#hover-menu button{margin-top:.45rem}
+.rotation,.pin-heading{display:flex;gap:1rem;align-items:center;justify-content:space-between}
+.rotation label{flex:1}
+.rotation input{padding:0;width:100%}
+#pinned{position:absolute;inset:0;overflow:auto}
+#pinned h2{margin:.6rem 0;overflow-wrap:anywhere}
+#pinned a{display:inline-block;margin-top:1rem;color:var(--accent)}
+#pinned-coordinates{margin-top:.5rem}
+#event-list[inert]{visibility:hidden;min-height:14rem}
+ul{list-style:none;margin:.5rem 0;padding:0}
+li button{width:100%;text-align:left;border:0;border-radius:0;border-bottom:1px solid var(--line);background:transparent;overflow-wrap:anywhere}
+li button:hover{outline:1px solid var(--accent);outline-offset:-1px}
+@media(max-width:720px){.controls,.workspace{grid-template-columns:1fr}canvas{height:310px}}

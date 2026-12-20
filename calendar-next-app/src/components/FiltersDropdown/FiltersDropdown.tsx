@@ -203,6 +203,9 @@ export function FiltersDropdown({
                   </label>
                 ))}
               </fieldset>
+              <a className="t-body inline-flex min-h-11 items-center underline" href={`${import.meta.env.BASE_URL}clusters/`}>
+                Explore event clusters
+              </a>
             </Section>
 
             <Section

@@ -6,6 +6,7 @@ from dateutil.parser import parse
 import pytz
 import hashlib
 from datetime import date, datetime, time, timedelta
+from html import unescape
 from pprint import pprint
 
 # Constants
@@ -227,7 +228,7 @@ def processICS(CACHE_FILENAME, imageURL, eventUrl, recurring=True, preface="Game
 
                 calendar_event = {
                     "id": event_id,
-                    "name": preface + event_name,
+                    "name": event_name,
                     "startDate": start_dt.isoformat(),
                     "endTime": end_dt.isoformat(),
                     "description": str(event.get('description', '')),
@@ -281,7 +282,7 @@ def processICS(CACHE_FILENAME, imageURL, eventUrl, recurring=True, preface="Game
 
                     calendar_event = {
                         "id": event_id,
-                        "name": preface + event_name,
+                        "name": event_name,
                         "startDate": start_dt.isoformat(),
                         "endTime": end_dt.isoformat(),
                         "description": str(component.get('description', '')),
@@ -300,6 +301,9 @@ def processICS(CACHE_FILENAME, imageURL, eventUrl, recurring=True, preface="Game
                 except Exception as e:
                     print(f"⚠️ Error processing fallback event: {e}")
                     continue
+
+    for event in calendar_events:
+        event["name"] = preface + unescape(event["name"])
 
     print(f"\n📊 Found {len(calendar_events)} total events before filtering")
     return calendar_events

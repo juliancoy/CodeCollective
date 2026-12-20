@@ -244,7 +244,7 @@ describe('sectors', () => {
   });
 
   it('falls back to other when no tag matches', () => {
-    const ev = normalizeEvent(raw({ tags: ['Food', 'Clothing'] }), opts)!;
+    const ev = normalizeEvent(raw({ tags: ['Unmapped Fixture Tag'] }), opts)!;
     expect(ev.sectors).toEqual(['other']);
     expect(ev.primarySector).toBe('other');
   });

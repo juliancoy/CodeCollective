@@ -18,7 +18,7 @@ def series_template(text):
     return re.sub(r"\d+", "#", URL.sub(" ", text)).casefold().strip()
 
 
-def discovery_report(events, categories, cluster_count, embedding_model=None, weight_series=True, probes=()):
+def discovery_report(events, categories, cluster_count, embedding_model=None, weight_series=True, probes=(), export_lens=False, pca_dimensions=0):
     from sklearn.cluster import KMeans
     from sklearn.feature_extraction.text import TfidfVectorizer
 
@@ -43,6 +43,7 @@ def discovery_report(events, categories, cluster_count, embedding_model=None, we
         raise ValueError('No events with text in the selected feeds')
     vectorizer = TfidfVectorizer(
         stop_words='english', ngram_range=(1, 2), sublinear_tf=True,
+        max_features=1200 if export_lens else None,
         token_pattern=r"(?u)\b[^\W\d_]{2,}\b",
     )
     # Weight the title while keeping URLs, organizer fields and category tags
@@ -108,7 +109,39 @@ def discovery_report(events, categories, cluster_count, embedding_model=None, we
                 for label, count in sorted(overlap.items(), key=lambda item: (-item[1], item[0]))
             ],
         })
+    if export_lens:
+        return {
+            'vocabulary': vocabulary.tolist(),
+            'idf': vectorizer.idf_.round(6).tolist(),
+            'stop_words': sorted(vectorizer.get_stop_words()),
+            'topics': [
+                {
+                    'id': f"topic-{cluster['id'] + 1}",
+                    'label': ' / '.join(cluster['top_terms'][:2]).title(),
+                    'center': [[i, round(float(value), 6)] for i, value in
+                               enumerate(model.cluster_centers_[cluster['id']]) if value >= 0.000001],
+                    'terms': cluster['top_terms'],
+                }
+                for cluster in clusters
+            ],
+        }
+    projection = {}
+    if pca_dimensions:
+        from sklearn.decomposition import PCA
+
+        if min(matrix.shape) <= pca_dimensions:
+            raise ValueError(f'PCA requires more than {pca_dimensions} rows and features')
+        pca = PCA(n_components=pca_dimensions, svd_solver='arpack', random_state=42)
+        coordinates = pca.fit_transform(matrix)
+        projection['pca'] = {
+            'explained_variance_ratio': pca.explained_variance_ratio_.tolist(),
+            'points': [
+                [title, int(cluster), *(round(float(value), 5) for value in point)]
+                for (title, _, _, _), cluster, point in zip(rows, model.labels_, coordinates)
+            ],
+        }
     return {
+        **projection,
         'representation': embedding_model or 'tf-idf',
         'series_weighting': weight_series,
         'effective_event_weight': round(sum(weights), 2),
@@ -128,7 +161,16 @@ def main():
     parser.add_argument('--no-series-weighting', action='store_true', help='Use equal weights for comparison')
     parser.add_argument('--probe', action='append', default=[], metavar='LABEL=REGEX',
                         help='Report clusters containing titles matching a regex')
+    parser.add_argument('--export-lens', action='store_true', help='Export a compact browser TF-IDF model')
+    parser.add_argument('--pca', action='store_const', const=2, dest='pca_dimensions',
+                        help='Include two-dimensional PCA coordinates')
+    parser.add_argument('--pca-dimensions', type=int, choices=(2, 3),
+                        help='Include PCA coordinates in two or three dimensions')
     args = parser.parse_args()
+    if args.export_lens and args.pca_dimensions:
+        parser.error('--pca and --export-lens are separate outputs')
+    if args.export_lens and args.embedding_model:
+        parser.error('--export-lens requires TF-IDF')
     try:
         events = []
         for feed in args.feeds:
@@ -140,14 +182,14 @@ def main():
         probes = [(label, re.compile(pattern, re.IGNORECASE))
                   for label, pattern in (probe.split('=', 1) for probe in args.probe)]
         report = discovery_report(events, categories, args.clusters, args.embedding_model,
-                                  not args.no_series_weighting, probes)
+                                  not args.no_series_weighting, probes, args.export_lens, args.pca_dimensions or 0)
     except ModuleNotFoundError as error:
         if error.name not in ('sklearn', 'sentence_transformers'):
             raise
         parser.error('Install the optional discovery dependency with python -m pip install scikit-learn sentence-transformers')
     except (ValueError, OSError, re.error) as error:
         parser.error(str(error))
-    print(json.dumps(report, ensure_ascii=False, indent=2))
+    print(json.dumps(report, ensure_ascii=False, indent=None if args.export_lens else 2))
 
 
 if __name__ == '__main__':

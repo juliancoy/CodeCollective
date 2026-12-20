@@ -102,6 +102,17 @@ Review representative titles across several cluster counts before mapping a grou
 category or proposing a new one. The command writes its report to standard output and leaves the input
 feeds intact.
 
+The calendar's **TF-IDF topics** and **aCURE-style topics** lenses use the same discovered
+topic set. TF-IDF assigns the closest K-means centroid. The aCURE-style lens matches weighted
+topic phrases and can assign multiple groups. Both leave the source tags intact. To refresh
+the browser model from the supported city feeds:
+
+```sh
+python -m scripts.discover_calendar_topics \
+  {baltimore,dc,philadelphia,pittsburgh,westvirginia,hawaii,virtual}/upcoming_events.json \
+  --clusters 16 --export-lens > calendar-next-app/src/data/lenses/discovered_topics.json
+```
+
 ## Calendar feed to org-backend
 
 ### Technical.ly source coverage (2026-11-25)

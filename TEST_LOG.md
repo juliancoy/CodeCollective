@@ -242,3 +242,61 @@ Tested file fingerprint: 435dbfa067486d85f24bbcbbe85250ef017cb2678ae7212cc99644e
 
 - `./scripts/build_calendar_next.sh` passed. Content fingerprint `2aa903a8012b471e50cc491fed39dd726c833a8f4168ced68f1e3a039e523195` covers the served entry and dropdown component.
 - Chromium via `node --input-type=module` verified at 390px and 1440px that Lens is first and switching to Maslow Needs updates the category section directly below it.
+
+## 2026-12-19 — Discovered calendar lenses
+
+Source and model fingerprint f3da2be755d0bb4c3ba5b00ba22073994941cea4406ccb04f39bf73401b9b794.
+
+- OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 -m scripts.discover_calendar_topics {baltimore,dc,philadelphia,pittsburgh,westvirginia,hawaii,virtual}/upcoming_events.json --clusters 16 --export-lens passed.
+- VITE_BASE=/calendar-next/ npm --prefix calendar-next-app run build -- --outDir /tmp/codecollective-topic-lenses.VXnmsn initially failed TypeScript array indexing checks. The retry passed after fixing them.
+- npm --prefix calendar-next-app test ran 191 tests. The only failure was an outdated unmapped-tag fixture. npm --prefix calendar-next-app test -- src/data/normalize.test.ts passed all 49 tests after correcting that fixture.
+- Playwright Chromium via node --input-type=module verified both lenses on port 8877, selected Microsoft / Basics, and verified the topic was reflected in the URL.
+
+## 2026-12-19 — Play, Art and Music tagging pilot
+
+- `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 -m scripts.evaluate_calendar_tags` passed on scikit-learn 1.8.0. Five series-disjoint folds over 43 curated listings across 27 groups. Macro F1: rules 0.681, TF-IDF 0.152, rules plus high-confidence TF-IDF 0.681.
+- A sensitivity run of the same evaluator via `python3 -` combined the ice-skating, roller-skating and Santa-skating groups under one held-out group. Macro F1: rules 0.681, TF-IDF 0.051, hybrid 0.681. TF-IDF missed all six skating examples in this split.
+- SHA-256: evaluator `730d39907321c3ba46319f632c131e0dbdb3a174199c73ec3ec8f7c42e087ef2`, pilot fixture `feac81e39d2c4e691ca984a0447c9b62c398881bcb112de50dafaff1dea8b570`, production rules `9464246a76fe2dc2549a429b2a8fd8da7ae74f9c43f312ebce6be51a5da82320`.
+
+## 2026-12-19 — Transformer tagging pilot
+
+- `PYTHONPATH=/tmp/calendar-embedding-deps OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 HF_HUB_OFFLINE=1 python3 -m scripts.evaluate_calendar_tags --embedding-model /tmp/calendar-minilm --nli-model /tmp/calendar-minilm-nli` passed. The same 43 listings were evaluated with the five-fold series split and with all skating held out together. Base prediction cutoffs were 0.50 and additions to the rules used 0.65.
+- Macro F1 (series, all skating): rules 0.681/0.681, TF-IDF 0.152/0.051, rules + TF-IDF 0.681/0.681, embeddings 0.687/0.727, rules + embeddings 0.727/0.681, zero-shot NLI 0.613/0.613, and rules + zero-shot NLI 0.711/0.711.
+- Encoding checkpoint: sentence-transformers/all-MiniLM-L6-v2 at `c9745ed1d9f207416be6d2e6f8de32d1f16199bf`. NLI checkpoint: cross-encoder/nli-MiniLM2-L6-H768 at `b95119ce93d3e065de6214e38cd4a97b0f2f2c6d`.
+- SHA-256 for `scripts/evaluate_calendar_tags.py`: `9125df7a4c30478df8c1923b579cc12cd1dafb1a8d8350c214c018b57932424b`.
+- SHA-256 for `tests/calendar/topic_benchmark.json`: `feac81e39d2c4e691ca984a0447c9b62c398881bcb112de50dafaff1dea8b570`.
+- SHA-256 for `calendar_classification.py`: `9464246a76fe2dc2549a429b2a8fd8da7ae74f9c43f312ebce6be51a5da82320`.
+- SHA-256 for `/tmp/calendar-minilm/model.safetensors`: `53aa51172d142c89d9012cce15ae4d6cc0ca6895895114379cacb4fab128d9db`.
+- SHA-256 for `/tmp/calendar-minilm-nli/model.safetensors`: `ec9c5b6a08b60d7a01b465c7ed44b496244dfd1bed3274c95875a74cea89ab35`.
+
+## 2026-12-19 — Baltimore cluster PCA
+
+- OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 -m scripts.discover_calendar_topics baltimore/upcoming_events.json --clusters 20 --pca passed, 755 points and 8.3% variance in two components.
+- The MiniLM run with PYTHONPATH=/tmp/calendar-embedding-deps OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 HF_HUB_OFFLINE=1 and --embedding-model /tmp/calendar-minilm passed, 755 points and 21.1% variance in two components.
+- Playwright Chromium checked the rendered inline view. An initial check expected 8.2% because of rounding. The corrected check derived the expected figure from the model and passed both representation switches and cluster filters.
+- SHA-256 bdf86975fcfd4db1d7a4f4a0916e4cfebad9a43d0da97b4afc9e83e19cc97419  scripts/discover_calendar_topics.py
+- SHA-256 98aa1ba42428e7e87b591d80b74826aa0e7d6110c2414d302832434eab2b4891  baltimore/upcoming_events.json
+- SHA-256 0d900a25c4f43339d36234edd49804e79d6725d031cbda407ebc1c3365fbdb00  ../.local/calendar-cluster-pca/calendar-clusters-pca.html
+
+## 2026-12-19 — Code Collective cluster explorer
+
+Tested source and PCA data fingerprint fecdd3dc19e771738ac96d848606e05644bc99dbc0c8de183675751b8df08044.
+
+- VITE_BASE=/calendar-next/ npm --prefix calendar-next-app run build -- --outDir /tmp/codecollective-cluster-page.kLllH5 passed.
+- Chromium via Playwright and node --input-type=module, using the Docker calendar at port 8877. Two initial checks timed out on the exact Cluster label. After giving both selects explicit accessible names, the browser check verified the link from the calendar, model switching, cluster filtering, search, event details, the return link, and layout at 360 px.
+
+## 2026-12-19 — Cluster explorer hover menu, event pinning and 3D PCA
+
+Source and chart data fingerprint 06bd195fee8661aec2353cd272bccef077bbbee6dd8537d2603dd5fec5450961.
+
+- OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 python3 -m scripts.discover_calendar_topics baltimore/upcoming_events.json --clusters 20 --pca-dimensions 3 passed for TF-IDF. The MiniLM run with PYTHONPATH=/tmp/calendar-embedding-deps HF_HUB_OFFLINE=1 and --embedding-model /tmp/calendar-minilm also passed. Both retained all 755 event texts and their original cluster memberships.
+- OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 -m scripts.discover_calendar_topics baltimore/upcoming_events.json --clusters 20 --pca passed; confirmed two coordinates per event.
+- Playwright Chromium via node --input-type=module against the Docker explorer verified the hover menu, pinning from the menu, plot, and list, Unpin, PC3 display, rotation, pin retention after changing models, and no horizontal overflow at 360 px.
+
+## 2026-12-20 — ICS event title decoding
+
+- `python3 -m pytest -q -c /dev/null --rootdir=. --confcutdir=. tests/test_scrape_ics.py` exited 0. Source and test SHA-256 fingerprint `e6b17abead90b52470b78bd1473e760add8dff3b069ea218e91acffa74276662`.
+
+## 2026-12-20 — Calendar topic data review
+
+- `python3 -` (PCA dimensions, finite coordinates, cluster IDs, matching event order, and browser model vocabulary and centroid checks) exited 0. Source and data SHA-256 fingerprint `68d17a3e97f3fa32e6622a8ff50efe388be85690fd2f36b55df8e150239828dc`.

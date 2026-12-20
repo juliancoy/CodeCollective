@@ -1,11 +1,12 @@
 import communitySectors from '../../../data/category_maps/community_sectors.json';
 import maslowNeeds from './lenses/maslow_needs.json';
 import techOnly from '../../../data/category_maps/tech_only.json';
+import { topicCategories } from './discoveredTopics';
 import { slugifyTag } from './sectors';
 import type { CalEvent, LensId } from './types';
 
 /**
- * The two non-default lenses stay data-driven: they re-group the same events
+ * Alternative lenses stay data-driven: they re-group the same events
  * under different headings, so the rail shows colored dots rather than the
  * sector icon set.
  */
@@ -46,16 +47,20 @@ export const LENSES: Record<LensId, Lens> = {
   community_sectors: toLens(communitySectors as RawLens),
   maslow_needs: toLens(maslowNeeds as RawLens),
   tech_only: toLens(techOnly as RawLens),
+  tfidf_topics: { id: 'tfidf_topics', label: 'TF-IDF topics', categories: topicCategories },
+  acure_topics: { id: 'acure_topics', label: 'aCURE-style topics', categories: topicCategories },
 };
 
 export const LENS_LABEL: Record<LensId, string> = {
   community_sectors: 'Community sectors',
   maslow_needs: 'Maslow needs',
   tech_only: 'Tech meetups',
+  tfidf_topics: 'TF-IDF topics',
+  acure_topics: 'aCURE-style topics',
 };
 
 export function isLensId(v: unknown): v is LensId {
-  return v === 'community_sectors' || v === 'maslow_needs' || v === 'tech_only';
+  return typeof v === 'string' && Object.hasOwn(LENSES, v);
 }
 
 /** Keep the broad tech category for listings with actual technical subject matter. */

@@ -102,7 +102,7 @@ export type CityId =
   | 'hawaii'
   | 'virtual';
 
-export type LensId = 'community_sectors' | 'maslow_needs' | 'tech_only';
+export type LensId = 'community_sectors' | 'maslow_needs' | 'tech_only' | 'tfidf_topics' | 'acure_topics';
 
 export type TimeOfDay = 'morning' | 'afternoon' | 'evening' | 'late';
 
