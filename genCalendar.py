@@ -563,6 +563,14 @@ def fetch_events_from_source(source, city):
         ),
         "startdmv": ("Fetching events from", lambda: scrape_startdmv.scrape(source_url)),
         "volo": ("Fetching events from", lambda: importlib.import_module("scrape_volo").scrape(source_url)),
+        "barc_meetings": (
+            "Fetching events from",
+            lambda: importlib.import_module("baltimore.scrape_community_networks").scrape_barc_calendar(source_url),
+        ),
+        "baltimore2600_bluesky": (
+            "Fetching events from",
+            lambda: importlib.import_module("baltimore.scrape_community_networks").scrape_baltimore2600(),
+        ),
         "web_events_page": (
             "Fetching events from",
             lambda: scrape_web_events.parse_web_events_page(

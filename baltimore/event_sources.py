@@ -2,6 +2,37 @@ from city_source_taxonomy import apply_city_source_taxonomy
 from urllib.parse import urlparse
 
 sources = [
+    # Community wireless networking: prefer organizer calendars and public feeds.
+    {
+        "name": "Baltimore Amateur Radio Club",
+        "group_name": "Baltimore Amateur Radio Club",
+        "url": "https://w3ft.com/events/list/",
+        "source_kind": "barc_meetings",
+        "tags": ["Technology", "Tech Community", "Education"],
+    },
+    {
+        "name": "Baltimore 2600",
+        "group_name": "Baltimore 2600",
+        "url": "https://bsky.app/profile/baltimore2600.bsky.social",
+        "source_kind": "baltimore2600_bluesky",
+        "tags": ["Tech Community", "Cybersecurity", "Education"],
+    },
+    {
+        "name": "Project Waves",
+        "group_name": "Project Waves",
+        "url": "https://www.projectwaves.net/",
+        "source_kind": "web_events_page",
+        "title_pattern": r"(?i)\b(?:waves|digital equity|digital inclusion|broadband|community wireless|mesh)\b",
+        "tags": ["Technology", "Digital Equity", "Community"],
+    },
+    {
+        "name": "Digital Harbor Foundation",
+        "group_name": "Digital Harbor Foundation",
+        "url": "https://digitalharbor.org/",
+        "source_kind": "web_events_page",
+        "title_pattern": r"(?i)\b(?:digital harbor|waves|digital equity|digital inclusion|broadband|tech lab|mesh)\b",
+        "tags": ["Technology", "Digital Equity", "Community"],
+    },
     {
         "name": "Sparkle Space",
         "url": "https://www.eventbrite.com/o/sparkle-space-84585320373",
