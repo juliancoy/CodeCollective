@@ -45,6 +45,13 @@ def fetch_calendar_events(ICS_URL, city, imageURL="https://www.unallocatedspace.
     ICS_URL = re.sub(r"^http://", "https://", ICS_URL.strip())
     url = ICS_URL
     parsed_url = urllib.parse.urlsplit(url if '://' in url else 'https://' + url)
+    # Google Calendar's public iCalendar exports are subscription endpoints.
+    # Its site-wide crawler exclusion also covers these machine-readable feeds.
+    public_google_feed = (
+        parsed_url.netloc == "calendar.google.com"
+        and re.fullmatch(r"/calendar/ical/[^/]+/public/basic\.ics", parsed_url.path) is not None
+    )
+    feed_request = {"timeout": 30, "allow_redirects": True, "respect_robots": not public_google_feed}
     host_token = re.sub(r'[^A-Za-z0-9._-]+', '_', (parsed_url.hostname or '').split('.', 1)[0]).strip('._-') or 'file'
     url_hash = hashlib.md5(ICS_URL.encode("utf-8")).hexdigest()[:10]
     token = f"{host_token}_{url_hash}"
@@ -85,12 +92,12 @@ def fetch_calendar_events(ICS_URL, city, imageURL="https://www.unallocatedspace.
             print(f"⚠️ Warm-up fetch failed (continuing): {e}")
 
         # Now fetch the ICS
-        r = polite_get(session, ICS_URL, timeout=30, allow_redirects=True)
+        r = polite_get(session, ICS_URL, **feed_request)
         if r.status_code == 403:
             # One more try without the Referer (some configs flip this)
             headers_no_ref = session.headers.copy()
             headers_no_ref.pop("Referer", None)
-            r = polite_get(session, ICS_URL, timeout=30, allow_redirects=True, headers=headers_no_ref)
+            r = polite_get(session, ICS_URL, headers=headers_no_ref, **feed_request)
 
         # If still blocked, surface helpful debug info
         if r.status_code >= 400:

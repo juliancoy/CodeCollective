@@ -18,6 +18,7 @@ Keep event ingestion reliable without getting blocked, banned, or causing undue 
   - Do not disable certificate verification (`verify=False` is disallowed).
 - Robots:
   - Perform robots.txt-aware preflight checks before fetches (enabled in shared client).
+  - The iCalendar importer may subscribe to Google Calendar's published `/calendar/ical/<id>/public/basic.ics` feeds, which share the calendar site's crawler exclusion. Host pacing, timeouts, and caching still apply.
 - Conditional requests:
   - Revalidate cached responses with `ETag` / `If-None-Match` and `Last-Modified` / `If-Modified-Since` when the source supports them.
   - Reuse cached bodies after `304 Not Modified` responses instead of downloading and reparsing unchanged content.
